@@ -1,314 +1,412 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
-	import { call } from '$api/ubus';
-	import { formatSpeed, formatBytes } from '$utils/format';
-	import uPlot from 'uplot';
+  import { onMount, onDestroy, tick } from 'svelte';
+  import { subscribe } from '$lib/stores/websocket';
+  import { api } from '$lib/api/client';
+  import uPlot from 'uplot';
+  import { Cpu, HardDrive, Activity, ArrowDown, ArrowUp } from 'lucide-svelte';
 
-	let timeRange = $state<'1H' | '6H' | '24H'>('1H');
-	let loading = $state(true);
+  // Gauge helpers (same as dashboard)
+  function makeArc(r: number, cx: number, cy: number, sweep = 240, start = 150): string {
+    const s = (start * Math.PI) / 180, e = ((start + sweep) * Math.PI) / 180;
+    return `M ${cx + r * Math.cos(s)} ${cy + r * Math.sin(s)} A ${r} ${r} 0 1 1 ${cx + r * Math.cos(e)} ${cy + r * Math.sin(e)}`;
+  }
+  function gArcLen(r: number, sweep = 240): number { return (sweep / 360) * 2 * Math.PI * r; }
+  function gArcOff(len: number, pct: number): number { return len * (1 - Math.max(0, Math.min(100, pct)) / 100); }
+  const GR = 40, GCX = 48, GCY = 48;
+  const gBgArc = makeArc(GR, GCX, GCY);
+  const gLen = gArcLen(GR);
+  const coreColors = ['#006fff', '#06b6d4', '#8b5cf6', '#ec4899', '#f59e0b', '#22c55e', '#ef4444', '#64748b'];
+  function cpuColor(pct: number): string { return pct > 85 ? 'var(--color-danger)' : pct > 60 ? 'var(--color-warning)' : 'var(--color-accent)'; }
+  function connColor(pct: number): string { return pct > 80 ? 'var(--color-danger)' : pct > 50 ? 'var(--color-warning)' : 'var(--color-accent)'; }
+  function formatBytes(b: number): string { if (b >= 1e9) return (b / 1e9).toFixed(1) + ' GB'; if (b >= 1e6) return (b / 1e6).toFixed(0) + ' MB'; return (b / 1e3).toFixed(0) + ' KB'; }
 
-	// Current values
-	let currentCpu = $state(0);
-	let currentTemp = $state(0);
-	let currentMem = $state(0);
-	let currentConns = $state(0);
-	let peakRx = $state(0);
-	let todayRx = $state(0);
-	let todayTx = $state(0);
+  // Mini gauge helpers
+  const G_R = 40, G_CX = 48, G_CY = 48, G_SWEEP = 240, G_START = 150;
+  const G_LEN = (G_SWEEP / 360) * 2 * Math.PI * G_R;
+  function miniArc(): string {
+    const s = (G_START * Math.PI) / 180, e = ((G_START + G_SWEEP) * Math.PI) / 180;
+    return `M ${G_CX + G_R * Math.cos(s)} ${G_CY + G_R * Math.sin(s)} A ${G_R} ${G_R} 0 1 1 ${G_CX + G_R * Math.cos(e)} ${G_CY + G_R * Math.sin(e)}`;
+  }
+  function miniOffset(pct: number): number { return G_LEN * (1 - Math.max(0, Math.min(100, pct)) / 100); }
+  const mArc = miniArc();
 
-	// Chart elements — 6 separate charts
-	let dlChartEl: HTMLDivElement;
-	let ulChartEl: HTMLDivElement;
-	let cpuChartEl: HTMLDivElement;
-	let tempChartEl: HTMLDivElement;
-	let memChartEl: HTMLDivElement;
-	let connsChartEl: HTMLDivElement;
+  function tempColor(t: number): string {
+    if (t > 75) return 'var(--color-danger)';
+    if (t > 60) return 'var(--color-warning)';
+    if (t > 45) return '#f59e0b';
+    return 'var(--color-success)';
+  }
 
-	let dlChart: uPlot | null = null;
-	let ulChart: uPlot | null = null;
-	let cpuChart: uPlot | null = null;
-	let tempChart: uPlot | null = null;
-	let memChart: uPlot | null = null;
-	let connsChart: uPlot | null = null;
+  function fmtRateVal(b: number): string {
+    if (b >= 1e6) return (b / 1e6).toFixed(1);
+    if (b >= 1e3) return (b / 1e3).toFixed(0);
+    return b.toFixed(0);
+  }
 
-	let histTs: number[] = [];
-	let histRx: number[] = [];
-	let histTx: number[] = [];
-	let histCpu: number[] = [];
-	let histTemp: number[] = [];
-	let histMem: number[] = [];
-	let histConns: number[] = [];
+  function fmtRateUnit(b: number): string {
+    if (b >= 1e6) return 'MB/s';
+    if (b >= 1e3) return 'KB/s';
+    return 'B/s';
+  }
 
-	let resizeObserver: ResizeObserver;
-	let pollInterval: ReturnType<typeof setInterval>;
-	let peaksInterval: ReturnType<typeof setInterval>;
+  const metrics = subscribe<{
+    cpu: number;
+    cores: number[];
+    memory: { total: number; used: number; percent: number; buffers: number; cached: number; free: number };
+    uptime: number;
+    load: number[];
+    rxRate: number;
+    txRate: number;
+    temp: number;
+    conns: number;
+  }>('system:metrics');
 
-	const rangeSeconds: Record<string, number> = { '1H': 3600, '6H': 21600, '24H': 86400 };
-	const CHART_HEIGHT = 200;
+  let timeRange = $state(600);
+  const ranges = [
+    { value: 600, label: '10m' },
+    { value: 3600, label: '1H' },
+    { value: 21600, label: '6H' },
+    { value: 86400, label: '24H' },
+  ];
 
-	const axisFont = '12px Inter, sans-serif';
-	const axisColor = '#8b949e';
-	const gridColor = '#1c2333';
+  const MAX = 600;
+  let cpuBuf: number[] = [];
+  let memBuf: number[] = [];
+  let rxBuf: number[] = [];
+  let txBuf: number[] = [];
+  let tempBuf: number[] = [];
+  let connsBuf: number[] = [];
+  let timeBuf: number[] = [];
 
-	function timeAxis(): uPlot.Axis {
-		return {
-			stroke: axisColor,
-			grid: { stroke: gridColor, width: 1 },
-			ticks: { show: false },
-			font: axisFont,
-			values: (_: uPlot, ticks: number[]) =>
-				ticks.map((v: number) => {
-					const d = new Date(v * 1000);
-					return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
-				})
-		};
-	}
+  let cpuHistory = $state<number[]>([]);
+  let memHistory = $state<number[]>([]);
 
-	function valAxis(size: number, fmt: (v: number) => string): uPlot.Axis {
-		return {
-			stroke: axisColor,
-			grid: { stroke: gridColor, width: 1 },
-			ticks: { show: false },
-			font: axisFont,
-			size,
-			values: (_: uPlot, ticks: number[]) => ticks.map(fmt)
-		};
-	}
+  let cpuChartEl = $state<HTMLDivElement | null>(null);
+  let memChartEl = $state<HTMLDivElement | null>(null);
+  let tempChartEl = $state<HTMLDivElement | null>(null);
+  let connsChartEl = $state<HTMLDivElement | null>(null);
+  let netChartEl = $state<HTMLDivElement | null>(null);
+  let cpuChart: uPlot | null = null;
+  let memChart: uPlot | null = null;
+  let tempChart: uPlot | null = null;
+  let connsChart: uPlot | null = null;
+  let netChart: uPlot | null = null;
 
-	function makeChart(el: HTMLDivElement, label: string, color: string, fill: string, ySize: number, yFmt: (v: number) => string): uPlot {
-		return new uPlot({
-			width: el.clientWidth || 400,
-			height: CHART_HEIGHT,
-			cursor: { show: true, x: true, y: false },
-			select: { show: false, left: 0, top: 0, width: 0, height: 0 },
-			legend: { show: false },
-			axes: [timeAxis(), valAxis(ySize, yFmt)],
-			series: [
-				{},
-				{ label, stroke: color, fill, width: 2 }
-			]
-		}, [new Float64Array(0), new Float64Array(0)], el);
-	}
+  let lastMetricTs = 0;
 
-	function updateChart(chart: uPlot | null, ts: number[], data: number[]) {
-		if (!chart || ts.length === 0) return;
-		chart.setData([new Float64Array(ts), new Float64Array(data)]);
-	}
+  $effect(() => {
+    const m = $metrics;
+    if (!m) return;
+    const now = Date.now() / 1000;
+    if (now - lastMetricTs < 1) return;
+    lastMetricTs = now;
 
-	function updateAll() {
-		updateChart(dlChart, histTs, histRx);
-		updateChart(ulChart, histTs, histTx);
-		updateChart(cpuChart, histTs, histCpu);
-		updateChart(tempChart, histTs, histTemp);
-		updateChart(memChart, histTs, histMem);
-		updateChart(connsChart, histTs, histConns);
-	}
+    timeBuf.push(now);
+    cpuBuf.push(m.cpu);
+    memBuf.push(m.memory.percent);
+    rxBuf.push(m.rxRate ?? 0);
+    txBuf.push(m.txRate ?? 0);
+    tempBuf.push(m.temp ?? 0);
+    connsBuf.push(m.conns ?? 0);
 
-	async function loadHistory() {
-		loading = true;
-		try {
-			const data = await call<{
-				ts: number[]; rx: number[]; tx: number[];
-				cpu: number[]; mem: number[]; temp: number[]; conns: number[];
-			}>('laubter-stats', 'get_history', { seconds: rangeSeconds[timeRange] });
+    if (timeBuf.length > MAX) {
+      timeBuf = timeBuf.slice(-MAX);
+      cpuBuf = cpuBuf.slice(-MAX);
+      memBuf = memBuf.slice(-MAX);
+      rxBuf = rxBuf.slice(-MAX);
+      txBuf = txBuf.slice(-MAX);
+      tempBuf = tempBuf.slice(-MAX);
+      connsBuf = connsBuf.slice(-MAX);
+    }
 
-			if (data.ts?.length > 0) {
-				histTs = data.ts;
-				histRx = data.rx;
-				histTx = data.tx;
-				histCpu = data.cpu;
-				histTemp = data.temp.map(t => t / 10); // centidegrees to °C
-				histMem = data.mem.map(m => m / 1024); // KB to MB
-				histConns = data.conns;
-				updateAll();
-			}
-		} catch {} finally { loading = false; }
-	}
+    cpuHistory = [...cpuBuf];
+    memHistory = [...memBuf];
 
-	async function loadPeaks() {
-		try {
-			const p = await call<{
-				peak_rx: number; today_rx: number; today_tx: number;
-			}>('laubter-stats', 'get_peaks', {});
-			peakRx = p.peak_rx || 0;
-			todayRx = p.today_rx || 0;
-			todayTx = p.today_tx || 0;
-		} catch {}
-	}
+    if (cpuChart) cpuChart.setData([new Float64Array(timeBuf), new Float64Array(cpuBuf)]);
+    if (memChart) memChart.setData([new Float64Array(timeBuf), new Float64Array(memBuf)]);
+    if (tempChart) tempChart.setData([new Float64Array(timeBuf), new Float64Array(tempBuf)]);
+    if (connsChart) connsChart.setData([new Float64Array(timeBuf), new Float64Array(connsBuf)]);
+    if (netChart) netChart.setData([new Float64Array(timeBuf), new Float64Array(rxBuf), new Float64Array(txBuf)]);
+  });
 
-	async function pollCurrent() {
-		try {
-			const d = await call<{
-				ts: number; rx_rate: number; tx_rate: number;
-				cpu_pct: number; mem_used_kb: number; temp_mc: number; conns: number;
-			}>('laubter-stats', 'get_current', {});
+  function makeOpts(el: HTMLDivElement, label: string, color: string, unit: string, max?: number): uPlot.Options {
+    return {
+      width: el.clientWidth,
+      height: 160,
+      cursor: { show: true },
+      legend: { show: false },
+      axes: [
+        { show: false },
+        {
+          stroke: '#6b7280', size: 45,
+          grid: { stroke: 'rgba(255,255,255,0.03)', width: 1 },
+          ticks: { show: false },
+          values: (_u: uPlot, vals: number[]) => vals.map(v => `${v.toFixed(0)}${unit}`),
+          font: '10px monospace',
+        }
+      ],
+      scales: { x: { time: false }, y: { min: 0, max } },
+      series: [
+        {},
+        { label, stroke: color, fill: `${color}12`, width: 1.5 }
+      ]
+    };
+  }
 
-			currentCpu = d.cpu_pct || 0;
-			currentTemp = (d.temp_mc || 0) / 1000;
-			currentMem = (d.mem_used_kb || 0) / 1024;
-			currentConns = d.conns || 0;
+  async function loadHistory() {
+    try {
+      const hist = await api<{ ts: number; cpu: number; memPercent: number; rxRate: number; txRate: number; temp: number; conns: number }[]>(`/api/system/history?range=${timeRange}&points=400`);
+      if (hist.length > 0) {
+        timeBuf = hist.map(h => h.ts);
+        cpuBuf = hist.map(h => h.cpu);
+        memBuf = hist.map(h => h.memPercent);
+        rxBuf = hist.map(h => h.rxRate ?? 0);
+        txBuf = hist.map(h => h.txRate ?? 0);
+        tempBuf = hist.map(h => h.temp ?? 0);
+        connsBuf = hist.map(h => h.conns ?? 0);
+        cpuHistory = [...cpuBuf];
+        memHistory = [...memBuf];
+        if (cpuChart) cpuChart.setData([new Float64Array(timeBuf), new Float64Array(cpuBuf)]);
+        if (memChart) memChart.setData([new Float64Array(timeBuf), new Float64Array(memBuf)]);
+        if (tempChart) tempChart.setData([new Float64Array(timeBuf), new Float64Array(tempBuf)]);
+        if (connsChart) connsChart.setData([new Float64Array(timeBuf), new Float64Array(connsBuf)]);
+        if (netChart) netChart.setData([new Float64Array(timeBuf), new Float64Array(rxBuf), new Float64Array(txBuf)]);
+      }
+    } catch {}
+  }
 
-			if (d.ts > 0) {
-				histTs.push(d.ts);
-				histRx.push(d.rx_rate || 0);
-				histTx.push(d.tx_rate || 0);
-				histCpu.push(d.cpu_pct || 0);
-				histTemp.push((d.temp_mc || 0) / 1000);
-				histMem.push((d.mem_used_kb || 0) / 1024);
-				histConns.push(d.conns || 0);
+  async function changeRange(r: number) {
+    timeRange = r;
+    await loadHistory();
+  }
 
-				const cutoff = d.ts - rangeSeconds[timeRange];
-				while (histTs.length > 0 && histTs[0] < cutoff) {
-					histTs.shift(); histRx.shift(); histTx.shift();
-					histCpu.shift(); histTemp.shift(); histMem.shift(); histConns.shift();
-				}
-				updateAll();
-			}
-		} catch {}
-	}
+  onMount(async () => {
+    try {
+      const hist = await api<{ ts: number; cpu: number; memPercent: number; rxRate: number; txRate: number; temp: number; conns: number }[]>(`/api/system/history?range=${timeRange}&points=400`);
+      if (hist.length > 0) {
+        timeBuf = hist.map(h => h.ts);
+        cpuBuf = hist.map(h => h.cpu);
+        memBuf = hist.map(h => h.memPercent);
+        rxBuf = hist.map(h => h.rxRate ?? 0);
+        txBuf = hist.map(h => h.txRate ?? 0);
+        tempBuf = hist.map(h => h.temp ?? 0);
+        connsBuf = hist.map(h => h.conns ?? 0);
+        cpuHistory = [...cpuBuf];
+        memHistory = [...memBuf];
+      }
+    } catch {}
 
-	function switchRange(range: '1H' | '6H' | '24H') {
-		timeRange = range;
-		loadHistory();
-	}
+    await tick();
+    await new Promise(r => requestAnimationFrame(r));
+    await new Promise(r => requestAnimationFrame(r));
+    if (cpuChartEl) cpuChart = new uPlot(makeOpts(cpuChartEl, 'CPU', '#006fff', '%', 100), [new Float64Array(timeBuf), new Float64Array(cpuBuf)], cpuChartEl);
+    if (memChartEl) memChart = new uPlot(makeOpts(memChartEl, 'Memory', '#a78bfa', '%', 100), [new Float64Array(timeBuf), new Float64Array(memBuf)], memChartEl);
+    if (tempChartEl) tempChart = new uPlot(makeOpts(tempChartEl, 'Temp', '#f59e0b', '°C', undefined), [new Float64Array(timeBuf), new Float64Array(tempBuf)], tempChartEl);
+    if (connsChartEl) connsChart = new uPlot(makeOpts(connsChartEl, 'Conns', '#06b6d4', '', undefined), [new Float64Array(timeBuf), new Float64Array(connsBuf)], connsChartEl);
+    if (netChartEl) {
+      const netOpts: uPlot.Options = {
+        width: netChartEl.clientWidth, height: 160,
+        cursor: { show: true }, legend: { show: false },
+        axes: [
+          { show: false },
+          {
+            stroke: '#6b7280', size: 55,
+            grid: { stroke: 'rgba(255,255,255,0.03)', width: 1 },
+            ticks: { show: false },
+            values: (_u: uPlot, vals: number[]) => vals.map(v => {
+              if (v >= 1e6) return (v / 1e6).toFixed(1) + ' MB/s';
+              if (v >= 1e3) return (v / 1e3).toFixed(0) + ' KB/s';
+              return v.toFixed(0) + ' B/s';
+            }),
+            font: '10px monospace',
+          }
+        ],
+        scales: { x: { time: false }, y: { min: 0 } },
+        series: [
+          {},
+          { label: 'Download', stroke: '#58a6ff', fill: 'rgba(88,166,255,0.08)', width: 1.5 },
+          { label: 'Upload', stroke: '#22c55e', fill: 'rgba(34,197,94,0.08)', width: 1.5 }
+        ]
+      };
+      netChart = new uPlot(netOpts, [new Float64Array(timeBuf), new Float64Array(rxBuf), new Float64Array(txBuf)], netChartEl);
+    }
 
-	onMount(async () => {
-		dlChart = makeChart(dlChartEl, 'Download', '#006fff', 'rgba(0,111,255,0.15)', 70, v => formatSpeed(v));
-		ulChart = makeChart(ulChartEl, 'Upload', '#06b6d4', 'rgba(6,182,212,0.15)', 70, v => formatSpeed(v));
-		cpuChart = makeChart(cpuChartEl, 'CPU', '#22c55e', 'rgba(34,197,94,0.12)', 50, v => `${Math.round(v)}%`);
-		tempChart = makeChart(tempChartEl, 'Temp', '#f59e0b', 'rgba(245,158,11,0.12)', 50, v => `${Math.round(v)}°C`);
-		memChart = makeChart(memChartEl, 'Memory', '#a855f7', 'rgba(168,85,247,0.12)', 60, v => `${Math.round(v)} MB`);
-		connsChart = makeChart(connsChartEl, 'Connections', '#14b8a6', 'rgba(20,184,166,0.12)', 60, v => `${Math.round(v)}`);
+    const ro = new ResizeObserver(() => {
+      const pairs: [HTMLDivElement | null, uPlot | null][] = [
+        [cpuChartEl, cpuChart], [memChartEl, memChart],
+        [tempChartEl, tempChart], [connsChartEl, connsChart], [netChartEl, netChart]
+      ];
+      for (const [el, chart] of pairs) {
+        if (el && chart) {
+          const w = el.clientWidth;
+          if (w > 0 && Math.abs(w - chart.width) > 10) {
+            chart.setSize({ width: w, height: 160 });
+          }
+        }
+      }
+    });
 
-		resizeObserver = new ResizeObserver((entries) => {
-			for (const entry of entries) {
-				const w = entry.contentRect.width;
-				if (w <= 0) continue;
-				const charts: [HTMLDivElement, uPlot | null][] = [
-					[dlChartEl, dlChart], [ulChartEl, ulChart],
-					[cpuChartEl, cpuChart], [tempChartEl, tempChart],
-					[memChartEl, memChart], [connsChartEl, connsChart]
-				];
-				for (const [el, ch] of charts) {
-					if (entry.target === el) ch?.setSize({ width: w, height: CHART_HEIGHT });
-				}
-			}
-		});
-		[dlChartEl, ulChartEl, cpuChartEl, tempChartEl, memChartEl, connsChartEl].forEach(el => resizeObserver.observe(el));
+    const els = [cpuChartEl, memChartEl, tempChartEl, connsChartEl, netChartEl];
+    for (const el of els) {
+      if (el?.parentElement) ro.observe(el.parentElement);
+    }
 
-		await loadHistory();
-		await loadPeaks();
-		await pollCurrent();
-		pollInterval = setInterval(pollCurrent, 5000);
-		peaksInterval = setInterval(loadPeaks, 30000);
-	});
-
-	onDestroy(() => {
-		clearInterval(pollInterval);
-		clearInterval(peaksInterval);
-		resizeObserver?.disconnect();
-		[dlChart, ulChart, cpuChart, tempChart, memChart, connsChart].forEach(c => c?.destroy());
-	});
+    onDestroy(() => ro.disconnect());
+  });
 </script>
 
-<div class="stats-page">
-	<div class="page-header">
-		<h1>Statistics</h1>
-		<div class="range-buttons">
-			<button class:active={timeRange === '1H'} onclick={() => switchRange('1H')}>1H</button>
-			<button class:active={timeRange === '6H'} onclick={() => switchRange('6H')}>6H</button>
-			<button class:active={timeRange === '24H'} onclick={() => switchRange('24H')}>24H</button>
-		</div>
-	</div>
+<svelte:head>
+  <link rel="stylesheet" href="https://unpkg.com/uplot@1.6.31/dist/uPlot.min.css" />
+</svelte:head>
 
-	<!-- Summary cards -->
-	<div class="summary-row">
-		<div class="summary-card"><span class="sv">{Math.round(currentCpu)}%</span><span class="sl">CPU</span></div>
-		<div class="summary-card"><span class="sv">{Math.round(currentTemp)}°C</span><span class="sl">Temperature</span></div>
-		<div class="summary-card"><span class="sv">{Math.round(currentMem)} MB</span><span class="sl">Memory Used</span></div>
-		<div class="summary-card"><span class="sv">{currentConns.toLocaleString()}</span><span class="sl">Connections</span></div>
-		<div class="summary-card"><span class="sv">{formatSpeed(peakRx)}</span><span class="sl">Peak Download</span></div>
-		<div class="summary-card"><span class="sv">{formatBytes(todayRx + todayTx)}</span><span class="sl">Today Total</span></div>
-	</div>
+<div class="page-enter space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-[var(--color-text-primary)]">Statistics</h1>
+      <p class="text-sm text-[var(--color-text-muted)]">Real-time system metrics</p>
+    </div>
+    <div class="flex gap-1 p-1 rounded-xl bg-[var(--color-surface-800)] border border-[var(--color-border)]">
+      {#each ranges as r}
+        <button class="px-3 py-1 text-xs font-medium rounded-lg transition-colors
+          {timeRange === r.value ? 'bg-[var(--color-accent)]/12 text-[var(--color-accent-light)]' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'}"
+          onclick={() => changeRange(r.value)}>{r.label}</button>
+      {/each}
+    </div>
+  </div>
 
-	<!-- 2-column chart grid -->
-	<div class="chart-grid">
-		<div class="chart-card">
-			<h2 class="chart-title">Download</h2>
-			<div class="chart-wrap" bind:this={dlChartEl}></div>
-		</div>
-		<div class="chart-card">
-			<h2 class="chart-title">Upload</h2>
-			<div class="chart-wrap" bind:this={ulChartEl}></div>
-		</div>
-		<div class="chart-card">
-			<h2 class="chart-title">CPU Usage</h2>
-			<div class="chart-wrap" bind:this={cpuChartEl}></div>
-		</div>
-		<div class="chart-card">
-			<h2 class="chart-title">Temperature</h2>
-			<div class="chart-wrap" bind:this={tempChartEl}></div>
-		</div>
-		<div class="chart-card">
-			<h2 class="chart-title">Memory Usage</h2>
-			<div class="chart-wrap" bind:this={memChartEl}></div>
-		</div>
-		<div class="chart-card">
-			<h2 class="chart-title">Active Connections</h2>
-			<div class="chart-wrap" bind:this={connsChartEl}></div>
-		</div>
-	</div>
+  <!-- Live gauge cards — dashboard style -->
+  <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- CPU — multi-core arcs -->
+    <div class="card p-4 flex flex-col items-center justify-between h-[160px]">
+      <svg viewBox="0 0 96 76" class="w-full max-w-[120px]">
+        <path d={gBgArc} fill="none" stroke="var(--color-surface-600)" stroke-width="7" stroke-linecap="round" />
+        {#each ($metrics?.cores ?? []) as coreVal, i}
+          {@const cr = GR - (i + 1) * 5}
+          {#if cr > 15}
+            {@const ca = makeArc(cr, GCX, GCY)}
+            {@const cl = gArcLen(cr)}
+            <path d={ca} fill="none" stroke="var(--color-surface-700)" stroke-width="2" stroke-linecap="round" />
+            <path d={ca} fill="none" stroke={coreColors[i % coreColors.length]} stroke-width="2" stroke-linecap="round" opacity="0.7"
+              class="gauge-arc" stroke-dasharray={cl} stroke-dashoffset={gArcOff(cl, coreVal)} />
+          {/if}
+        {/each}
+        <path d={gBgArc} fill="none" stroke={cpuColor($metrics?.cpu ?? 0)} stroke-width="7" stroke-linecap="round"
+          class="gauge-arc" stroke-dasharray={gLen} stroke-dashoffset={gArcOff(gLen, $metrics?.cpu ?? 0)} />
+        <text x={GCX} y={GCY - 2} text-anchor="middle" fill="var(--color-text-primary)" font-size="18" font-weight="700" font-family="var(--font-mono)">{$metrics?.cpu ?? 0}%</text>
+      </svg>
+      <div class="text-center">
+        <div class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">CPU</div>
+        <div class="text-[9px] text-[var(--color-text-muted)] font-mono">Load {$metrics?.load?.map(l => l.toFixed(2)).join(' ') ?? ''}</div>
+      </div>
+    </div>
+
+    <!-- Memory — stacked bar -->
+    <div class="card p-4 flex flex-col items-center justify-between h-[160px]">
+      <div class="flex-1 flex flex-col items-center justify-center w-full px-2">
+        <div class="text-2xl font-bold font-mono text-[var(--color-text-primary)] mb-1">{$metrics?.memory?.percent ?? 0}<span class="text-sm text-[var(--color-text-muted)]">%</span></div>
+        <div class="w-full h-3 bg-[var(--color-surface-700)] rounded-full overflow-hidden flex">
+          <div class="h-full transition-all duration-700" style="width: {(($metrics?.memory?.used ?? 0) / ($metrics?.memory?.total ?? 1)) * 100}%; background: #a78bfa"></div>
+          <div class="h-full transition-all duration-700" style="width: {(($metrics?.memory?.buffers ?? 0) / ($metrics?.memory?.total ?? 1)) * 100}%; background: #06b6d4; opacity: 0.6"></div>
+          <div class="h-full transition-all duration-700" style="width: {(($metrics?.memory?.cached ?? 0) / ($metrics?.memory?.total ?? 1)) * 100}%; background: #22c55e; opacity: 0.4"></div>
+        </div>
+        <div class="flex items-center gap-2 mt-1.5 text-[8px] text-[var(--color-text-muted)]">
+          <span class="flex items-center gap-0.5"><span class="w-1.5 h-1.5 rounded-sm bg-[#a78bfa]"></span>Used</span>
+          <span class="flex items-center gap-0.5"><span class="w-1.5 h-1.5 rounded-sm bg-[#06b6d4] opacity-60"></span>Buf</span>
+          <span class="flex items-center gap-0.5"><span class="w-1.5 h-1.5 rounded-sm bg-[#22c55e] opacity-40"></span>Cache</span>
+        </div>
+      </div>
+      <div class="text-center">
+        <div class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Memory</div>
+        <div class="text-[9px] text-[var(--color-text-muted)] font-mono">{formatBytes($metrics?.memory?.used ?? 0)} / {formatBytes($metrics?.memory?.total ?? 0)}</div>
+      </div>
+    </div>
+
+    <!-- Temperature — thermometer -->
+    <div class="card p-4 flex flex-col items-center justify-between h-[160px]">
+      <svg viewBox="0 0 96 76" class="w-full max-w-[120px]">
+        <rect x="36" y="4" width="8" height="48" rx="4" fill="var(--color-surface-600)" />
+        <clipPath id="st-tube"><rect x="36" y="4" width="8" height="48" rx="4" /></clipPath>
+        <rect x="36" y={4 + 48 * (1 - Math.max(0, Math.min(100, (($metrics?.temp ?? 0) - 20) / 70 * 100)) / 100)} width="8" height={48 * Math.max(0, Math.min(100, (($metrics?.temp ?? 0) - 20) / 70 * 100)) / 100} fill={tempColor($metrics?.temp ?? 0)} clip-path="url(#st-tube)" class="gauge-arc" />
+        <circle cx="40" cy="58" r="8" fill={tempColor($metrics?.temp ?? 0)} opacity="0.9" />
+        <text x="58" y="36" text-anchor="start" fill={tempColor($metrics?.temp ?? 0)} font-size="18" font-weight="700" font-family="var(--font-mono)">{($metrics?.temp ?? 0).toFixed(0)}&deg;</text>
+      </svg>
+      <div class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Temperature</div>
+    </div>
+
+    <!-- Download -->
+    <div class="card p-4 flex flex-col items-center justify-between h-[160px]" style="background: linear-gradient(135deg, var(--color-surface-800) 60%, rgba(88,166,255,0.06))">
+      <div class="flex-1 flex flex-col items-center justify-center">
+        <ArrowDown size={16} class="text-[#58a6ff] mb-1" />
+        <div class="text-2xl font-bold font-mono text-[#58a6ff]">{fmtRateVal($metrics?.rxRate ?? 0)}</div>
+        <div class="text-[10px] text-[#58a6ff]/60 font-mono">{fmtRateUnit($metrics?.rxRate ?? 0)}</div>
+      </div>
+      <div class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Download</div>
+    </div>
+
+    <!-- Upload -->
+    <div class="card p-4 flex flex-col items-center justify-between h-[160px]" style="background: linear-gradient(135deg, var(--color-surface-800) 60%, rgba(34,197,94,0.06))">
+      <div class="flex-1 flex flex-col items-center justify-center">
+        <ArrowUp size={16} class="text-[var(--color-success)] mb-1" />
+        <div class="text-2xl font-bold font-mono text-[var(--color-success)]">{fmtRateVal($metrics?.txRate ?? 0)}</div>
+        <div class="text-[10px] text-[var(--color-success)]/60 font-mono">{fmtRateUnit($metrics?.txRate ?? 0)}</div>
+      </div>
+      <div class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Upload</div>
+    </div>
+
+    <!-- Connections — progress bar -->
+    <div class="card p-4 flex flex-col items-center justify-between h-[160px]">
+      <div class="flex-1 flex flex-col items-center justify-center w-full px-2">
+        <div class="text-2xl font-bold font-mono text-[var(--color-text-primary)] mb-1">{($metrics?.conns ?? 0).toLocaleString()}</div>
+        <div class="w-full h-2.5 bg-[var(--color-surface-700)] rounded-full overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-700" style="width: {Math.min(100, (($metrics?.conns ?? 0) / 65536) * 100)}%; background: {connColor(Math.min(100, (($metrics?.conns ?? 0) / 65536) * 100))}"></div>
+        </div>
+        <div class="text-[9px] text-[var(--color-text-muted)] font-mono mt-1">{(Math.min(100, (($metrics?.conns ?? 0) / 65536) * 100)).toFixed(1)}%</div>
+      </div>
+      <div class="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">Connections</div>
+    </div>
+  </div>
+
+  <!-- Charts: 2 per row -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="card p-5">
+      <div class="flex items-center gap-2 text-sm text-[var(--color-text-muted)] mb-3"><Cpu size={15} /> CPU Usage</div>
+      <div bind:this={cpuChartEl}></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex items-center gap-2 text-sm text-[var(--color-text-muted)] mb-3"><HardDrive size={15} /> Memory Usage</div>
+      <div bind:this={memChartEl}></div>
+    </div>
+  </div>
+
+  <!-- Temperature + Connections + Network -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="card p-5">
+      <div class="flex items-center gap-2 text-sm text-[var(--color-text-muted)] mb-3">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+        Temperature
+      </div>
+      <div bind:this={tempChartEl}></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex items-center gap-2 text-sm text-[var(--color-text-muted)] mb-3"><Activity size={15} /> Connections</div>
+      <div bind:this={connsChartEl}></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2 text-sm text-[var(--color-text-muted)]"><Activity size={15} /> Network Throughput</div>
+        <div class="flex items-center gap-4 text-[10px]">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#58a6ff]"></span> Download</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#22c55e]"></span> Upload</span>
+        </div>
+      </div>
+      <div bind:this={netChartEl}></div>
+    </div>
+  </div>
 </div>
 
 <style>
-	.stats-page { display: flex; flex-direction: column; gap: 20px; max-width: 1400px; }
-
-	.page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-	.page-header h1 { font-size: 24px; font-weight: 600; color: var(--color-text-primary); margin: 0; }
-
-	.range-buttons {
-		display: flex; border: 1px solid var(--color-surface-500);
-		border-radius: var(--radius-md); overflow: hidden;
-	}
-	.range-buttons button {
-		padding: 8px 16px; background: var(--color-surface-800); border: none;
-		color: var(--color-text-secondary); font-size: 13px; font-weight: 500;
-		cursor: pointer; transition: all 0.15s ease; font-family: inherit;
-	}
-	.range-buttons button:not(:last-child) { border-right: 1px solid var(--color-surface-500); }
-	.range-buttons button.active { background: var(--color-accent-muted); color: var(--color-accent-light); }
-	.range-buttons button:hover:not(.active) { background: var(--color-surface-700); }
-
-	.summary-row {
-		display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
-	}
-	.summary-card {
-		background: var(--color-surface-800); border: 1px solid var(--color-surface-500);
-		border-radius: 10px; padding: 16px;
-		display: flex; flex-direction: column; align-items: center; gap: 4px;
-	}
-	.sv { font-size: 20px; font-weight: 700; color: var(--color-text-primary); font-family: var(--font-mono); line-height: 1.2; }
-	.sl { font-size: 10px; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-
-	.chart-grid {
-		display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-	}
-	.chart-card {
-		background: var(--color-surface-800); border: 1px solid var(--color-surface-500);
-		border-radius: 10px; padding: 16px;
-	}
-	.chart-title {
-		font-size: 14px; font-weight: 600; color: var(--color-text-primary); margin: 0 0 8px;
-	}
-	.chart-wrap { width: 100%; min-height: 200px; }
-
-	:global(.u-wrap) { width: 100% !important; }
-
-	@media (max-width: 1000px) {
-		.summary-row { grid-template-columns: repeat(3, 1fr); }
-		.chart-grid { grid-template-columns: 1fr; }
-	}
-	@media (max-width: 600px) {
-		.summary-row { grid-template-columns: repeat(2, 1fr); }
-	}
+  .gauge-arc { transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s ease; }
 </style>

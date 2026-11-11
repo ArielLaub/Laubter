@@ -1,0 +1,898 @@
+{
+  "links": [
+    {
+      "h": "https://192.168.50.2:8443/Advanced_Wireless_Content.asp#",
+      "t": "English"
+    },
+    {
+      "h": "javascript:void(0);",
+      "t": "Wireless Mode"
+    },
+    {
+      "h": "",
+      "t": "802.11ax / WiFi 6 mode"
+    },
+    {
+      "h": "",
+      "t": "WiFi Agile Multiband"
+    },
+    {
+      "h": "https://nw-dlcdnet.asus.com/support/forward.html?model=ZenWiFi_XD5&type=Manual&lang=EN&kw=&num=",
+      "t": "Manual"
+    },
+    {
+      "h": "https://192.168.50.2:8443/Advanced_Feedback.asp?origPage=Advanced_Wireless_Content.asp",
+      "t": "Feedback"
+    }
+  ],
+  "forms": [
+    {
+      "action": "https://192.168.50.2:8443/start_apply.htm",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "next_page",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "current_page",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply"
+        },
+        {
+          "name": "action_script",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": "5"
+        },
+        {
+          "name": "wl_unit",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_subunit",
+          "type": "hidden",
+          "value": "-1"
+        },
+        {
+          "name": "preferred_lang",
+          "type": "hidden",
+          "value": "EN"
+        },
+        {
+          "name": "flag",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wan_unit",
+          "type": "hidden",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/device-map/safely_remove_disk.asp",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "disk",
+          "type": "hidden",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/aidisk/switch_share_mode.asp",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "protocol",
+          "type": "hidden",
+          "value": "ftp"
+        },
+        {
+          "name": "mode",
+          "type": "hidden",
+          "value": "account"
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/aidisk/switch_share_mode.asp",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "protocol",
+          "type": "hidden",
+          "value": "cifs"
+        },
+        {
+          "name": "mode",
+          "type": "hidden",
+          "value": "account"
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/start_apply.htm",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "next_page",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "current_page",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply"
+        },
+        {
+          "name": "action_script",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "fb_experience",
+          "type": "hidden",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/start_apply.htm",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "next_page",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "current_page",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply"
+        },
+        {
+          "name": "action_script",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "noti_notif_Flag",
+          "type": "hidden",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/start_apply2.htm",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "current_page",
+          "type": "hidden",
+          "value": "/"
+        },
+        {
+          "name": "next_page",
+          "type": "hidden",
+          "value": "/"
+        },
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply"
+        },
+        {
+          "name": "action_script",
+          "type": "hidden",
+          "value": "restart_wan_if"
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": "5"
+        },
+        {
+          "name": "wan_enable",
+          "type": "hidden",
+          "value": "1"
+        },
+        {
+          "name": "wan_unit",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "modem_enable",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "dslx_link_enable",
+          "type": "hidden",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/apply.cgi",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "reboot"
+        },
+        {
+          "name": "action_script",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": "90"
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/apply.cgi",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply"
+        },
+        {
+          "name": "rc_service",
+          "type": "hidden",
+          "value": "stop_dsl_diag"
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/apply.cgi",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply"
+        },
+        {
+          "name": "rc_service",
+          "type": "hidden",
+          "value": "stop_dblog"
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "dblog_enable",
+          "type": "hidden",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/start_apply.htm",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "current_pgae",
+          "type": "hidden",
+          "value": "QoS_EZQoS.asp"
+        },
+        {
+          "name": "next_page",
+          "type": "hidden",
+          "value": "QoS_EZQoS.asp"
+        },
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply"
+        },
+        {
+          "name": "action_script",
+          "type": "hidden",
+          "value": "reboot"
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": "90"
+        },
+        {
+          "name": "qos_enable",
+          "type": "hidden",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/start_apply2.htm",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "productid",
+          "type": "hidden",
+          "value": "XD4PRO"
+        },
+        {
+          "name": "current_page",
+          "type": "hidden",
+          "value": "Advanced_Wireless_Content.asp"
+        },
+        {
+          "name": "next_page",
+          "type": "hidden",
+          "value": "Advanced_Wireless_Content.asp"
+        },
+        {
+          "name": "modified",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply_new"
+        },
+        {
+          "name": "action_script",
+          "type": "hidden",
+          "value": "restart_wireless"
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": "10"
+        },
+        {
+          "name": "wl_country_code",
+          "type": "hidden",
+          "value": "E0"
+        },
+        {
+          "name": "firmver",
+          "type": "hidden",
+          "value": "3.0.0.4"
+        },
+        {
+          "name": "wl_chanspec",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_unit",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "force_change",
+          "type": "hidden",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "action": "https://192.168.50.2:8443/start_apply2.htm",
+      "method": "post",
+      "inputs": [
+        {
+          "name": "productid",
+          "type": "hidden",
+          "value": "XD4PRO"
+        },
+        {
+          "name": "current_page",
+          "type": "hidden",
+          "value": "Advanced_Wireless_Content.asp"
+        },
+        {
+          "name": "next_page",
+          "type": "hidden",
+          "value": "Advanced_Wireless_Content.asp"
+        },
+        {
+          "name": "modified",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "action_mode",
+          "type": "hidden",
+          "value": "apply_new"
+        },
+        {
+          "name": "action_script",
+          "type": "hidden",
+          "value": "restart_wireless"
+        },
+        {
+          "name": "action_wait",
+          "type": "hidden",
+          "value": "10"
+        },
+        {
+          "name": "preferred_lang",
+          "type": "hidden",
+          "value": "EN"
+        },
+        {
+          "name": "wl_country_code",
+          "type": "hidden",
+          "value": "E0"
+        },
+        {
+          "name": "firmver",
+          "type": "hidden",
+          "value": "3.0.0.4"
+        },
+        {
+          "name": "wps_mode",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wps_config_state",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_ssid_org",
+          "type": "hidden",
+          "value": "Laub"
+        },
+        {
+          "name": "wlc_ure_ssid_org",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_key1_org",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_key2_org",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_key3_org",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_key4_org",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_phrase_x_org",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "x_RegulatoryDomain",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_gmode_protection",
+          "type": "hidden",
+          "value": "auto"
+        },
+        {
+          "name": "wl_wme",
+          "type": "hidden",
+          "value": "on"
+        },
+        {
+          "name": "wl_mode_x",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl_nmode_x_orig",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl_nctrlsb_old",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_key_type",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_channel_orig",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_chanspec",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_wep_x_orig",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl_optimizexbox",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl_bw_160",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl0_bw",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl1_bw",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl2_bw",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl0_chanspec",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl1_chanspec",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl2_chanspec",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl1_bw_160",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wl2_bw_160",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_subunit",
+          "type": "hidden",
+          "value": "-1"
+        },
+        {
+          "name": "wl1_dfs",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "acs_dfs",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "acs_band1",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "acs_band3",
+          "type": "hidden",
+          "value": "1"
+        },
+        {
+          "name": "acs_ch13",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "psc6g",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "acs_unii4",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wps_enable",
+          "type": "hidden",
+          "value": "1"
+        },
+        {
+          "name": "wps_band",
+          "type": "hidden",
+          "value": "0"
+        },
+        {
+          "name": "wps_dualband",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "smart_connect_x",
+          "type": "hidden",
+          "value": "1"
+        },
+        {
+          "name": "wl1_80211h",
+          "type": "hidden",
+          "value": ""
+        },
+        {
+          "name": "wl_rateset",
+          "type": "hidden",
+          "value": "default"
+        },
+        {
+          "name": "w_Setting",
+          "type": "hidden",
+          "value": "1"
+        },
+        {
+          "name": "w_apply",
+          "type": "hidden",
+          "value": "1"
+        },
+        {
+          "name": "enableSmartConbtn",
+          "type": "button",
+          "value": ""
+        },
+        {
+          "name": "smart_connect_t",
+          "type": "select-one",
+          "value": "1"
+        },
+        {
+          "name": "wl_unit",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "wl_ssid",
+          "type": "text",
+          "value": "Laub"
+        },
+        {
+          "name": "wl_closed",
+          "type": "radio",
+          "value": "1"
+        },
+        {
+          "name": "wl_closed",
+          "type": "radio",
+          "value": "0"
+        },
+        {
+          "name": "wl_nmode_x",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "wl_optimizexbox_ckb",
+          "type": "checkbox",
+          "value": "0"
+        },
+        {
+          "name": "wl_gmode_check",
+          "type": "checkbox",
+          "value": ""
+        },
+        {
+          "name": "wl_rateset_check",
+          "type": "checkbox",
+          "value": "default"
+        },
+        {
+          "name": "wl_11ax",
+          "type": "select-one",
+          "value": "1"
+        },
+        {
+          "name": "wl_mbo_enable",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "wl_twt",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "wl_bw",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "wl_channel",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "acs_dfs_checkbox",
+          "type": "checkbox",
+          "value": "on"
+        },
+        {
+          "name": "wl_nctrlsb",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "wl_auth_mode_x",
+          "type": "select-one",
+          "value": "psk2"
+        },
+        {
+          "name": "wl_crypto",
+          "type": "select-one",
+          "value": "aes"
+        },
+        {
+          "name": "wl_wpa_psk",
+          "type": "password",
+          "value": "h0say9a5"
+        },
+        {
+          "name": "wl_wep_x",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "wl_key",
+          "type": "select-one",
+          "value": "1"
+        },
+        {
+          "name": "wl_key1",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "name": "wl_key2",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "name": "wl_key3",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "name": "wl_key4",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "name": "wl_phrase_x",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "name": "wl_radius_ipaddr",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "name": "wl_radius_port",
+          "type": "text",
+          "value": "1812"
+        },
+        {
+          "name": "wl_radius_key",
+          "type": "password",
+          "value": ""
+        },
+        {
+          "name": "wl_mfp",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "wl_wpa_gtk_rekey",
+          "type": "text",
+          "value": "3600"
+        },
+        {
+          "name": "band0_bw",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "band0_channel",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "band0_extChannel",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "band1_bw",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "band1_channel",
+          "type": "select-one",
+          "value": "0"
+        },
+        {
+          "name": "band2_bw",
+          "type": "select-one",
+          "value": ""
+        },
+        {
+          "name": "band2_channel",
+          "type": "select-one",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

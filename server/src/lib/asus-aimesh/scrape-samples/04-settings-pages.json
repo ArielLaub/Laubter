@@ -1,0 +1,1601 @@
+{
+  "Advanced_System_Content.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - System",
+    "fields": [
+      {
+        "name": "modified",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "first_time",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "time_zone_dst",
+        "type": "hidden",
+        "value": "1"
+      },
+      {
+        "name": "time_zone",
+        "type": "hidden",
+        "value": "UTC-2DST"
+      },
+      {
+        "name": "time_zone_dstoff",
+        "type": "hidden",
+        "value": "M3.4.0/3,M10.5.0/4"
+      },
+      {
+        "name": "http_client",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "http_clientlist",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "enable_acc_restriction",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "restrict_rulelist",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "btn_ez_mode",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "reboot_schedule",
+        "type": "hidden",
+        "value": "00000000000"
+      },
+      {
+        "name": "reboot_schedule_enable",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "shell_timeout",
+        "type": "hidden",
+        "value": "1200"
+      },
+      {
+        "name": "http_lanport",
+        "type": "hidden",
+        "value": "80"
+      },
+      {
+        "name": "casignedcert",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "sw_mode",
+        "type": "hidden",
+        "value": "3"
+      },
+      {
+        "name": "ncb_enable",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "dns_probe",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "dns_probe_content",
+        "type": "hidden",
+        "value": "*"
+      },
+      {
+        "name": "wandog_enable",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "captcha_enable",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "captcha_enable",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "usb_idle_enable",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "usb_idle_timeout",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "usb_usb3",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "time_zone_select",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "dst_start_m",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "dst_start_w",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "dst_start_d",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "dst_start_h",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "dst_end_m",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "dst_end_w",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "dst_end_d",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "dst_end_h",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "ntp_server0",
+        "type": "text",
+        "value": "pool.ntp.org"
+      },
+      {
+        "name": "dns_probe_chk",
+        "type": "checkbox",
+        "value": ""
+      },
+      {
+        "name": "wandog_enable_chk",
+        "type": "checkbox",
+        "value": ""
+      },
+      {
+        "name": "dns_probe_host",
+        "type": "text",
+        "value": "dns.msftncsi.com"
+      },
+      {
+        "name": "wandog_target",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "http_autologout",
+        "type": "text",
+        "value": "30"
+      },
+      {
+        "name": "nat_redirect_enable",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "nat_redirect_enable",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "btn_ez_radiotoggle",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "btn_ez_radiotoggle",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "btn_ez_radiotoggle",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "pwrsave_mode",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "name": "pagecache_ratio",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "reboot_schedule_enable_x",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "reboot_schedule_enable_x",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "reboot_date_x_Sun",
+        "type": "checkbox",
+        "value": "on"
+      },
+      {
+        "name": "reboot_date_x_Mon",
+        "type": "checkbox",
+        "value": "on"
+      },
+      {
+        "name": "reboot_date_x_Tue",
+        "type": "checkbox",
+        "value": "on"
+      },
+      {
+        "name": "reboot_date_x_Wed",
+        "type": "checkbox",
+        "value": "on"
+      },
+      {
+        "name": "reboot_date_x_Thu",
+        "type": "checkbox",
+        "value": "on"
+      },
+      {
+        "name": "reboot_date_x_Fri",
+        "type": "checkbox",
+        "value": "on"
+      },
+      {
+        "name": "reboot_date_x_Sat",
+        "type": "checkbox",
+        "value": "on"
+      },
+      {
+        "name": "reboot_time_x_hour",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "reboot_time_x_min",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "ncb_enable_option",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "name": "sw_mode_radio",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "sw_mode_radio",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "telnetd_enable",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "telnetd_enable",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "sshd_enable",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "2",
+          "1"
+        ]
+      },
+      {
+        "name": "sshd_port",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "sshd_pass",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "sshd_pass",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "sshd_authkeys",
+        "type": "textarea",
+        "value": ""
+      },
+      {
+        "name": "plc_sleep_enabled",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "plc_sleep_enabled",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "shell_timeout_x",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "http_enable",
+        "type": "select-one",
+        "value": "2",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "name": "https_lanport",
+        "type": "text",
+        "value": "8443"
+      },
+      {
+        "name": "misc_http_x",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "misc_http_x",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "misc_httpport_x",
+        "type": "text",
+        "value": "8080"
+      },
+      {
+        "name": "misc_httpsport_x",
+        "type": "text",
+        "value": "8443"
+      },
+      {
+        "name": "http_client_radio",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "http_client_radio",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "http_client_ip_x_0",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "access_webui",
+        "type": "checkbox",
+        "value": "1"
+      },
+      {
+        "name": "access_ssh",
+        "type": "checkbox",
+        "value": "2"
+      },
+      {
+        "name": "access_telnet",
+        "type": "checkbox",
+        "value": "4"
+      },
+      {
+        "name": "button",
+        "type": "button",
+        "value": "Apply"
+      }
+    ],
+    "formHints": [
+      {
+        "action": "https://192.168.50.2:8443/start_apply.htm",
+        "action_script": "restart_time;restart_upnp",
+        "action_mode": "apply"
+      }
+    ]
+  },
+  "Advanced_FirmwareUpgrade_Content.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - Firmware Upgrade",
+    "fields": [
+      {
+        "name": "webs_update_time_x_hour",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "webs_update_time_x_min",
+        "type": "select-one",
+        "value": "",
+        "options": []
+      },
+      {
+        "name": "sig_check",
+        "type": "button",
+        "value": "Check"
+      },
+      {
+        "name": "update",
+        "type": "button",
+        "value": "Check"
+      },
+      {
+        "name": "check_beta",
+        "type": "checkbox",
+        "value": ""
+      },
+      {
+        "name": "file",
+        "type": "file",
+        "value": ""
+      },
+      {
+        "name": "upload",
+        "type": "button",
+        "value": "Upload"
+      },
+      {
+        "name": "modified",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "webs_update_enable",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "webs_update_time",
+        "type": "hidden",
+        "value": "03:44"
+      },
+      {
+        "name": "webs_update_beta",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "webs_update_ts",
+        "type": "hidden",
+        "value": "1777582950>GUI_CFG"
+      },
+      {
+        "name": "webs_update_trigger",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "model",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "version",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "webs_update_trigger",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "model",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "version",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "model",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "version",
+        "type": "hidden",
+        "value": ""
+      }
+    ],
+    "formHints": []
+  },
+  "Advanced_SettingBackup_Content.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - Restore/Save/Upload Setting",
+    "fields": [
+      {
+        "name": "action1",
+        "type": "button",
+        "value": "Restore"
+      },
+      {
+        "name": "wl_gmode_protection_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "action2",
+        "type": "button",
+        "value": "Save setting"
+      },
+      {
+        "name": "file",
+        "type": "file",
+        "value": ""
+      }
+    ],
+    "formHints": []
+  },
+  "Advanced_Privacy.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - Privacy",
+    "fields": [],
+    "formHints": []
+  },
+  "Advanced_Smart_Connect.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - Smart Connect Rule",
+    "fields": [
+      {
+        "name": "wl_nmode_x",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "wl_gmode_protection_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "group_id",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "modified",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "first_time",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "bsd_ifnames",
+        "type": "hidden",
+        "value": "wl0 wl1"
+      },
+      {
+        "name": "wl0_bsd_steering_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_steering_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_steering_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_bsd_steering_bandutil",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_steering_bandutil",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_steering_bandutil",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_bsd_steering_phy_l",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_steering_phy_l",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_steering_phy_l",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_bsd_steering_phy_g",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_steering_phy_g",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_steering_phy_g",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_bsd_sta_select_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_sta_select_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_sta_select_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_bsd_if_select_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_if_select_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_if_select_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_bsd_sta_select_policy_phy_l",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_sta_select_policy_phy_l",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_sta_select_policy_phy_l",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_bsd_sta_select_policy_phy_g",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_sta_select_policy_phy_g",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_sta_select_policy_phy_g",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_bsd_if_qualify_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_if_qualify_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_if_qualify_policy",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "bsd_bounce_detect",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "bsd_ifnames_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_steering_policy_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_steering_policy_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_sta_select_policy_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_sta_select_policy_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_if_select_policy_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_if_select_policy_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_bsd_if_qualify_policy_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl2_bsd_if_qualify_policy_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "bsd_bounce_detect_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "windows_time_sec",
+        "type": "text",
+        "value": "100"
+      },
+      {
+        "name": "bsd_counts",
+        "type": "text",
+        "value": "100"
+      },
+      {
+        "name": "dwell_time_sec",
+        "type": "text",
+        "value": "100"
+      }
+    ],
+    "formHints": [
+      {
+        "action": "https://192.168.50.2:8443/start_apply.htm",
+        "action_script": "restart_wireless",
+        "action_mode": "apply_new"
+      }
+    ]
+  },
+  "Advanced_SwitchCtrl_Content.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - Switch Control",
+    "fields": [
+      {
+        "name": "modified",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "iptv_port_settings",
+        "type": "hidden",
+        "value": "12"
+      },
+      {
+        "name": "jumbo_frame_enable",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "ctf_disable_force",
+        "type": "select-one",
+        "value": "1",
+        "options": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "name": "qca_sfe",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "hwnat",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "gro_disable_force",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "gro_disable_force",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "lacp_enabled",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "bonding_policy",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "name": "aqr_hwnat_type",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "name": "aqr_link_speed",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1000",
+          "2500",
+          "5000",
+          "10000"
+        ]
+      },
+      {
+        "name": "aqr_ipg",
+        "type": "select-one",
+        "value": "96",
+        "options": [
+          "96",
+          "128"
+        ]
+      },
+      {
+        "name": "sfpp_hwnat_type",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "name": "sfpp_max_speed",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1000",
+          "10000"
+        ]
+      },
+      {
+        "name": "sfpp_force_on",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "sfpp_force_on",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "sfpp_module_ipaddr",
+        "type": "text",
+        "value": ""
+      }
+    ],
+    "formHints": []
+  },
+  "Advanced_WMode_Content.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - Bridge",
+    "fields": [
+      {
+        "name": "group_id",
+        "type": "hidden",
+        "value": "wl_wdslist"
+      },
+      {
+        "name": "modified",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "first_time",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "x_RegulatoryDomain",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl_wdsnum_x_0",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl_nmode_x",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "wl_bw",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "wl_channel",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl_chanspec",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "wl_nctrlsb_old",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl_wdslist",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_hwaddr",
+        "type": "text",
+        "value": "C8:7F:54:41:68:60"
+      },
+      {
+        "name": "wl1_hwaddr",
+        "type": "text",
+        "value": "C8:7F:54:41:68:64"
+      },
+      {
+        "name": "wl2_hwaddr",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "wl_mode_x",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "name": "wl_wdsapply_x",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "wl_wdsapply_x",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "wl_wdslist_0",
+        "type": "text",
+        "value": ""
+      }
+    ],
+    "formHints": [
+      {
+        "action": "https://192.168.50.2:8443/start_apply.htm",
+        "action_script": "restart_wireless",
+        "action_mode": "apply_new"
+      }
+    ]
+  },
+  "Advanced_WPS_Content.asp": {
+    "status": 404,
+    "title": "404 Not Found",
+    "fields": [],
+    "formHints": []
+  },
+  "Advanced_WAdvanced_Content.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - Professional",
+    "fields": [
+      {
+        "name": "wl_nmode_x",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "wl_gmode_protection_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl0_11ax",
+        "type": "hidden",
+        "value": "1"
+      },
+      {
+        "name": "group_id",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "modified",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "first_time",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl_amsdu",
+        "type": "hidden",
+        "value": "auto"
+      },
+      {
+        "name": "wl0_country_code",
+        "type": "hidden",
+        "value": "E0"
+      },
+      {
+        "name": "wl_HW_switch",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl_TxPower",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl1_80211h_orig",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "acs_dfs",
+        "type": "hidden",
+        "value": "1"
+      },
+      {
+        "name": "wl_txpower",
+        "type": "hidden",
+        "value": "100"
+      },
+      {
+        "name": "wl1_mumimo",
+        "type": "hidden",
+        "value": "1"
+      },
+      {
+        "name": "wl_radio",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "wl_radio",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "wl_timesched",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "wl_timesched",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "wl_ap_isolate",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "wl_ap_isolate",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "wl_user_rssi",
+        "type": "text",
+        "value": "-70"
+      },
+      {
+        "name": "wl_btc_mode",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "name": "wl_igs",
+        "type": "select-one",
+        "value": "1",
+        "options": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "name": "wl_mrate_x",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0"
+        ]
+      },
+      {
+        "name": "wl_plcphdr",
+        "type": "select-one",
+        "value": "long",
+        "options": [
+          "long",
+          "short"
+        ]
+      },
+      {
+        "name": "wl_frag",
+        "type": "text",
+        "value": "2346"
+      },
+      {
+        "name": "wl_ampdu_rts",
+        "type": "select-one",
+        "value": "1",
+        "options": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "name": "wl_rts",
+        "type": "text",
+        "value": "2347"
+      },
+      {
+        "name": "wl_dtim",
+        "type": "text",
+        "value": "1"
+      },
+      {
+        "name": "wl_bcn",
+        "type": "text",
+        "value": "100"
+      },
+      {
+        "name": "wl_frameburst",
+        "type": "select-one",
+        "value": "off",
+        "options": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "name": "wl_PktAggregate",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_wme",
+        "type": "select-one",
+        "value": "on",
+        "options": [
+          "auto",
+          "on",
+          "off"
+        ]
+      },
+      {
+        "name": "wl_wme_no_ack",
+        "type": "select-one",
+        "value": "off",
+        "options": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "name": "wl_wme_apsd",
+        "type": "select-one",
+        "value": "on",
+        "options": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "name": "wl_DLSCapable",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_noisemitigation",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "traffic_5g",
+        "type": "select-one",
+        "value": "1",
+        "options": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "name": "wl_ampdu_mpdu",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_ack_ratio",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_turbo_qam",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_turbo_qam_brcm_intop",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl1_80211h",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_atf",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_mumimo",
+        "type": "select-one",
+        "value": "1",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_ofdma",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "name": "wl_txbf",
+        "type": "select-one",
+        "value": "1",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_itxbf",
+        "type": "select-one",
+        "value": "1",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_ext_nss",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "2",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_precacen",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "wl_hwol",
+        "type": "select-one",
+        "value": "0",
+        "options": [
+          "0",
+          "1"
+        ]
+      }
+    ],
+    "formHints": [
+      {
+        "action": "https://192.168.50.2:8443/start_apply.htm",
+        "action_script": "restart_wireless",
+        "action_mode": "apply_new"
+      }
+    ]
+  },
+  "Advanced_ACL_Content.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - Wireless MAC Filter",
+    "fields": [
+      {
+        "name": "modified",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "wl_maclist_x",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl_macmode",
+        "type": "hidden",
+        "value": "disabled"
+      },
+      {
+        "name": "enable_mac",
+        "type": "radio",
+        "value": "0"
+      },
+      {
+        "name": "enable_mac",
+        "type": "radio",
+        "value": "1"
+      },
+      {
+        "name": "wl_macmode_show",
+        "type": "select-one",
+        "value": "allow",
+        "options": [
+          "allow",
+          "deny"
+        ]
+      },
+      {
+        "name": "wl_maclist_x_0",
+        "type": "text",
+        "value": ""
+      }
+    ],
+    "formHints": [
+      {
+        "action": "https://192.168.50.2:8443/start_apply.htm",
+        "action_script": "restart_wireless",
+        "action_mode": "apply_new"
+      }
+    ]
+  },
+  "Advanced_WSecurity_Content.asp": {
+    "status": 200,
+    "title": "ASUS Wireless Router ZenWiFi XD5 - RADIUS Setting",
+    "fields": [
+      {
+        "name": "group_id",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "modified",
+        "type": "hidden",
+        "value": "0"
+      },
+      {
+        "name": "first_time",
+        "type": "hidden",
+        "value": ""
+      },
+      {
+        "name": "wl_radius_ipaddr",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "name": "wl_radius_port",
+        "type": "text",
+        "value": "1812"
+      },
+      {
+        "name": "wl_radius_key",
+        "type": "password",
+        "value": ""
+      }
+    ],
+    "formHints": [
+      {
+        "action": "https://192.168.50.2:8443/start_apply.htm",
+        "action_script": "restart_wireless",
+        "action_mode": "apply_new"
+      }
+    ]
+  },
+  "Advanced_Roaming_Block.asp": {
+    "status": 404,
+    "title": "404 Not Found",
+    "fields": [],
+    "formHints": []
+  }
+}
