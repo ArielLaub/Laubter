@@ -25,6 +25,10 @@ node --version  # v22.22.2
 rm -rf /tmp/node-v22* /tmp/node.tar
 ```
 
+### Small disk (router-2)
+
+The 128 MB binary doesn't fit a default 100 MB root. Store it as `/usr/local/lib/node.gz` (`gzip -9`); the init script unpacks it to RAM.
+
 ### Why not Bun?
 
 Bun's musl build requires `libstdc++` which is unavailable in OpenWrt's repos. The musl variant links against glibc's libstdc++ — incompatible with OpenWrt's pure musl environment.

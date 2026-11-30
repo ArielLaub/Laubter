@@ -14,6 +14,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import mqtt, { type MqttClient } from 'mqtt';
+import { isActive } from '../core/cluster.js';
 import { sendJson, readJson } from '../core/router.js';
 import { getLatestMetrics } from './system.js';
 import type { Plugin, PluginContext, PluginRegistration } from '../types/plugin.js';
@@ -268,6 +269,7 @@ class Publisher {
 
   constructor(private ctx: PluginContext) {}
 
+  get running(): boolean { return !!this.client; }
   get connected(): boolean { return !!this.client?.connected; }
 
   private availabilityTopic(): string { return `${this.cfg!.prefix}/status`; }
@@ -275,6 +277,7 @@ class Publisher {
   async start(): Promise<void> {
     await this.stop();
     const cfg = this.cfg = await loadConfig(this.ctx);
+    if (!isActive()) return; // only the VIP holder talks to Home Assistant
     if (!cfg.enabled || !cfg.broker) {
       this.ctx.log(cfg.enabled ? 'MQTT enabled but no broker set' : 'MQTT disabled');
       return;
@@ -313,12 +316,13 @@ class Publisher {
     this.timer = setInterval(() => { void this.publishStates(); }, cfg.interval * 1000);
   }
 
-  async stop(): Promise<void> {
+  /** announce=false on a role change: the other node is already publishing 'online' */
+  async stop(announce = true): Promise<void> {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     const client = this.client;
     this.client = null;
     if (client) {
-      if (client.connected && this.cfg) {
+      if (announce && client.connected && this.cfg) {
         await client.publishAsync(this.availabilityTopic(), 'offline', { retain: true, qos: 1 }).catch(() => {});
       }
       await client.endAsync().catch(() => {});
@@ -354,6 +358,8 @@ class Publisher {
     try {
       const states = await collectStates(this.ctx);
       this.lastStates = states;
+      // Repeated because a dead node's late LWT ('offline') may land after our first 'online'
+      client.publish(this.availabilityTopic(), 'online', { retain: true });
       for (const [id, value] of Object.entries(states)) {
         // Retain slow-changing values so HA has them right after a restart
         const retain = id === 'wan_ip' || id === 'public_ip' || id === 'last_boot';
@@ -376,6 +382,16 @@ const plugin: Plugin = {
     const pub = new Publisher(ctx);
     // Don't block server startup on the broker
     setTimeout(() => { pub.start().catch(err => ctx.log(`start failed: ${err}`)); }, 3000);
+
+    // Follow the VIP
+    let wasActive = isActive();
+    setInterval(() => {
+      const active = isActive();
+      if (active === wasActive) return;
+      wasActive = active;
+      ctx.log(active ? 'VIP gained, publishing' : 'VIP lost, publishing stopped');
+      (active ? pub.start() : pub.stop(false)).catch(err => ctx.log(`role change failed: ${err}`));
+    }, 2000);
 
     // No signal handler needed: on process exit the socket closes and the
     // broker publishes the LWT ('offline'), marking all entities unavailable.

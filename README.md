@@ -48,12 +48,21 @@ Configure under **Settings → Home Assistant**. Entities appear automatically o
 
 Topics: `<prefix>/sensor/<id>` (default prefix `router`), availability on `<prefix>/status`.
 
+## Cluster (two routers, one gateway address)
+
+Both routers run Laubter; `http://<VIP>:3001` reaches whichever holds the VIP (keepalived). The **Cluster** page shows both nodes and the gateway's health from either one. Each node polls the other at `/api/cluster/node` with HMAC-signed requests.
+
+- `uci laubter.cluster`: `vip`, `peer`, `self` (this node's own address)
+- `/etc/laubter_cluster_secret` (0600, identical on both): signs peer requests and sessions, so a sign-in survives a switchover
+- DuckDNS and MQTT run only on the VIP holder. The live feed (`/ws`) needs a session.
+- Settings sync: main pushes DHCP, AdGuard and Laubter settings to the standby every 5 minutes when they change (`scripts/cluster/`, key locked to `sync-recv.sh`). Firewall and VPN are not synced, and edits made on the standby are overwritten by main's next change.
+
 ## Setup & deploy
 
 Node.js must be installed on the router once. See [SETUP.md](SETUP.md).
 
 ```sh
-./scripts/deploy.sh [router-ip]   # default 192.168.50.1; builds, uploads, installs procd service
+./scripts/deploy.sh [router-ip...]   # default both nodes, standby first
 ```
 
 Development: `cd server && npm run dev`, and `cd frontend && npm run dev` (the dev frontend talks to the router's API).

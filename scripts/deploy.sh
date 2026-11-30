@@ -1,18 +1,19 @@
 #!/bin/bash
-# Deploy Laubter (server + frontend) to the router
+# Deploy Laubter (server + frontend). Default: both cluster nodes, standby first.
+# One node only: ./scripts/deploy.sh 192.168.50.2
 set -euo pipefail
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 nvm use 22 > /dev/null 2>&1 || true
 
-ROUTER="${1:-192.168.50.1}"
+NODES=("$@"); [ ${#NODES[@]} -gt 0 ] || NODES=(192.168.50.3 192.168.50.2)
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 REMOTE_DIR="/usr/share/laubter"
 LEGACY_DIR="/usr/share/laubter-v2"
 
-echo "=== Laubter deploy to $ROUTER ==="
+echo "=== Laubter deploy to ${NODES[*]} ==="
 
 # Build server
 echo "[1/5] Building server..."
@@ -24,6 +25,8 @@ echo "[2/5] Building frontend..."
 cd "$ROOT_DIR/frontend"
 npm run build 2>&1 | tail -1
 
+for ROUTER in "${NODES[@]}"; do
+echo "--- ${ROUTER} ---"
 # Upload
 echo "[3/5] Uploading..."
 # Replace static/ wholesale so stale hashed assets from older builds don't pile up
@@ -49,6 +52,9 @@ else
 fi
 "
 
+# Node: /usr/local/bin/node where it fits; small disks keep it gzipped and unpack to RAM
+ssh "root@${ROUTER}" "[ -x /usr/local/bin/node ] || [ -f /usr/local/lib/node.gz ]" || { echo "No Node.js on ${ROUTER}, see SETUP.md"; exit 1; }
+
 # Install init.d service + restart
 echo "[5/5] Installing service..."
 ssh "root@${ROUTER}" "
@@ -60,8 +66,13 @@ STOP=10
 USE_PROCD=1
 
 start_service() {
+    NODE=/usr/local/bin/node
+    if [ ! -x \$NODE ]; then
+        NODE=/tmp/laubter-node
+        [ -x \$NODE ] || { gunzip -c /usr/local/lib/node.gz > \$NODE.tmp && chmod 755 \$NODE.tmp && mv \$NODE.tmp \$NODE; }
+    fi
     procd_open_instance
-    procd_set_param command /usr/local/bin/node ${REMOTE_DIR}/server.mjs
+    procd_set_param command \$NODE ${REMOTE_DIR}/server.mjs
     procd_set_param env STATIC_DIR=${REMOTE_DIR}/static PORT=3001
     procd_set_param stdout 1
     procd_set_param stderr 1
@@ -80,7 +91,7 @@ rm -rf ${LEGACY_DIR}
 sleep 2
 
 # Verify
-if ps | grep 'node.*server.mjs' | grep -v grep > /dev/null; then
+if ps | grep 'server.mjs' | grep -v grep > /dev/null; then
     echo 'Server running on port 3001 (auto-start enabled)'
 else
     echo 'FAILED to start! Log:'
@@ -88,8 +99,10 @@ else
 fi
 "
 
+done
+
 echo ""
 echo "=== Done! ==="
-echo "UI:   http://${ROUTER}:3001"
-echo "API:  http://${ROUTER}:3001/api/plugins"
-echo "WS:   ws://${ROUTER}:3001/ws"
+echo "UI:   http://192.168.50.1:3001"
+echo "API:  http://192.168.50.1:3001/api/plugins"
+echo "WS:   ws://192.168.50.1:3001/ws"

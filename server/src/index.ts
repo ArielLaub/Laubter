@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { UbusClient } from './core/ubus.js';
 import { UCIClient } from './core/uci.js';
 import { WebSocketHub } from './core/websocket.js';
+import { setVip } from './core/cluster.js';
 import { isAuthenticated, authRoutes } from './core/auth.js';
 import { HttpRouter, sendJson } from './core/router.js';
 import { PluginLoader } from './core/loader.js';
@@ -58,6 +59,9 @@ async function main(): Promise<void> {
     }
   }
 
+  // Known before plugins start, so single-owner jobs never run on the standby
+  try { setVip(String(await uci.getValue('laubter', 'cluster', 'vip') ?? '')); } catch { /* single node */ }
+
   // Plugin context
   const ctx: PluginContext = {
     ubus,
@@ -96,7 +100,8 @@ async function main(): Promise<void> {
   const { default: dnsPlugin } = await import('./plugins/dns.js');
   const { default: diagnosticsPlugin } = await import('./plugins/diagnostics.js');
   const { default: mqttPlugin } = await import('./plugins/mqtt.js');
-  const bundledPlugins = [systemPlugin, networkPlugin, dhcpPlugin, firewallPlugin, wirelessPlugin, trafficPlugin, meshPlugin, vpnPlugin, dnsPlugin, diagnosticsPlugin, mqttPlugin];
+  const { default: clusterPlugin } = await import('./plugins/cluster.js');
+  const bundledPlugins = [clusterPlugin, systemPlugin, networkPlugin, dhcpPlugin, firewallPlugin, wirelessPlugin, trafficPlugin, meshPlugin, vpnPlugin, dnsPlugin, diagnosticsPlugin, mqttPlugin];
 
   for (const plugin of bundledPlugins) {
     try {

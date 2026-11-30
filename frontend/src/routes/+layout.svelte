@@ -4,7 +4,7 @@
   import { init, connected } from '$lib/stores/websocket';
   import { authenticated, username, checkAuth, login, logout } from '$lib/stores/auth';
   import { onMount } from 'svelte';
-  import { LayoutDashboard, Wifi, Users, Shield, ShieldCheck, Lock, Settings, Server, Menu, X, BarChart3, ScrollText, LogOut, Sun, Moon, Activity } from 'lucide-svelte';
+  import { LayoutDashboard, Wifi, Users, Shield, ShieldCheck, Lock, Settings, Server, Menu, X, BarChart3, ScrollText, LogOut, Sun, Moon, Activity, Network } from 'lucide-svelte';
   import { toasts } from '$lib/stores/toast';
   import { theme, toggleTheme, applyTheme } from '$lib/stores/theme';
 
@@ -44,6 +44,7 @@
 
   const nav = [
     { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/cluster', label: 'Cluster', icon: Network },
     { href: '/statistics', label: 'Statistics', icon: BarChart3 },
     { href: '/mesh', label: 'AiMesh', icon: Wifi },
     { href: '/clients', label: 'Clients', icon: Users },

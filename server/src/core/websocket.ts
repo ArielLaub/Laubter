@@ -8,6 +8,7 @@
 
 import { WebSocketServer, WebSocket } from 'ws';
 import type { Server } from 'node:http';
+import { getSessionToken, validateSession } from './auth.js';
 import type { Subscription } from '../types/plugin.js';
 
 interface ClientState {
@@ -28,7 +29,10 @@ export class WebSocketHub {
 
   /** Attach to an existing HTTP server */
   attach(server: Server): void {
-    this.wss = new WebSocketServer({ server, path: '/ws' });
+    this.wss = new WebSocketServer({
+      server, path: '/ws',
+      verifyClient: ({ req }: { req: import('node:http').IncomingMessage }) => validateSession(getSessionToken(req)) !== null,
+    });
 
     this.wss.on('connection', (ws) => {
       const state: ClientState = { ws, topics: new Set() };

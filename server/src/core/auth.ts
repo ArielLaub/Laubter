@@ -4,10 +4,11 @@
  */
 
 import { randomBytes } from 'node:crypto';
+import { isPeerRequest, signSession, verifySession } from './cluster.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { UbusClient } from './ubus.js';
 
-const sessions = new Map<string, { username: string; created: number }>();
+const revoked = new Map<string, number>();
 const SESSION_TTL = 24 * 60 * 60 * 1000; // 24 hours
 
 /** Validate credentials against OpenWrt's rpcd */
@@ -21,37 +22,33 @@ async function validateCredentials(username: string, password: string, ubus: Ubu
     const result = JSON.parse(String(stdout));
     return !!result.ubus_rpc_session;
   } catch {
-    // Fallback: if ubus not available, accept root with empty password for dev
-    return username === 'root' && password === '';
+    // rpcd rejected the login, or ubus is missing. Passwordless login is dev-only.
+    return process.env.LAUBTER_DEV === '1' && username === 'root' && password === '';
   }
 }
 
-/** Create a new session token */
+/** Create a session token: signed, so either cluster node accepts it */
 function createSession(username: string): string {
-  const token = randomBytes(32).toString('hex');
-  sessions.set(token, { username, created: Date.now() });
-  // Clean expired sessions
-  const now = Date.now();
-  for (const [k, v] of sessions) {
-    if (now - v.created > SESSION_TTL) sessions.delete(k);
-  }
-  return token;
+  const body = Buffer.from(JSON.stringify({ u: username, c: Date.now(), n: randomBytes(8).toString('hex') })).toString('hex');
+  return body + signSession(body);
 }
 
 /** Validate a session token */
 export function validateSession(token: string): string | null {
-  const session = sessions.get(token);
-  if (!session) return null;
-  if (Date.now() - session.created > SESSION_TTL) {
-    sessions.delete(token);
-    return null;
-  }
-  return session.username;
+  if (token.length <= 64 || revoked.has(token)) return null;
+  const body = token.slice(0, -64);
+  if (!verifySession(body, token.slice(-64))) return null;
+  try {
+    const { u, c } = JSON.parse(Buffer.from(body, 'hex').toString());
+    return typeof u === 'string' && Date.now() - c <= SESSION_TTL ? u : null;
+  } catch { return null; }
 }
 
-/** Destroy a session */
+/** Sign out on this node. The browser's cookie is cleared, which ends it everywhere in practice. */
 export function destroySession(token: string): void {
-  sessions.delete(token);
+  const now = Date.now();
+  for (const [k, t] of revoked) if (now - t > SESSION_TTL) revoked.delete(k);
+  if (validateSession(token)) revoked.set(token, now);
 }
 
 /** Extract session token from request (cookie or header) */
@@ -72,6 +69,8 @@ export function isAuthenticated(req: IncomingMessage): boolean {
   if (url === '/api/auth/login') return true;
   if (!url.startsWith('/api/')) return true; // static files don't need auth
   if (url === '/api/auth/status') return true;
+
+  if (url === '/api/cluster/node' && isPeerRequest(req.method ?? 'GET', url, req.headers)) return true;
 
   const token = getSessionToken(req);
   return validateSession(token) !== null;

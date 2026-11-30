@@ -6,6 +6,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
+import { isActive } from '../core/cluster.js';
 import { sendJson, readJson } from '../core/router.js';
 import type { Plugin, PluginContext, PluginRegistration } from '../types/plugin.js';
 
@@ -89,6 +90,7 @@ async function ddnsUpdate(ctx: PluginContext): Promise<DdnsResult> {
 
 /** Runs every minute; performs an update once the configured interval has elapsed. */
 async function ddnsTick(ctx: PluginContext): Promise<void> {
+  if (!isActive()) return; // only the VIP holder updates DuckDNS
   const config = await getDdnsConfig(ctx);
   if (config.enabled !== '1') return;
   const intervalMs = Math.max(60, parseInt(config.interval) || 300) * 1000;
