@@ -64,7 +64,16 @@ export function getSessionToken(req: IncomingMessage): string {
 
 /** Auth middleware — returns true if authenticated, false if rejected */
 export function isAuthenticated(req: IncomingMessage): boolean {
-  const url = req.url ?? '/';
+  // Resolve the path exactly as the router and static server do (new URL().pathname),
+  // so normalization tricks like "/x/../api/..." or "/./api/..." — which do NOT
+  // literally start with "/api/" but DO match an API route once normalized —
+  // cannot slip past this gate unauthenticated.
+  let url: string;
+  try {
+    url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`).pathname;
+  } catch {
+    return false;
+  }
   // Public paths
   if (url === '/api/auth/login') return true;
   if (!url.startsWith('/api/')) return true; // static files don't need auth
