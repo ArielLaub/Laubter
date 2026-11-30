@@ -55,7 +55,7 @@ Both routers run Laubter; `http://<VIP>:3001` reaches whichever holds the VIP (k
 - `uci laubter.cluster`: `vip`, `peer`, `self` (this node's own address)
 - `/etc/laubter_cluster_secret` (0600, identical on both): signs peer requests and sessions, so a sign-in survives a switchover
 - DuckDNS and MQTT run only on the VIP holder. The live feed (`/ws`) needs a session.
-- Settings sync: main pushes DHCP, AdGuard and Laubter settings to the standby every 5 minutes when they change (`scripts/cluster/`, key locked to `sync-recv.sh`). Firewall and VPN are not synced, and edits made on the standby are overwritten by main's next change.
+- Settings sync: main pushes DHCP, AdGuard, firewall, WireGuard and Laubter settings to the standby every 5 minutes when they change (`scripts/cluster/`, key locked to `sync-recv.sh`). Not synced: the rest of the network config and client keys for QR codes. Edits made on the standby are overwritten by main's next change.
 
 ## Setup & deploy
 

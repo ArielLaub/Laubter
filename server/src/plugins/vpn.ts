@@ -32,6 +32,12 @@ async function derivePublicKey(privateKey: string): Promise<string> {
   return String(stdout).trim();
 }
 
+/** Re-read peers. Not ifup: it runs `network reload`, which can drop the whole LAN. */
+async function restartWg(): Promise<void> {
+  if (!isActive()) return; // wg0 stays down on the standby
+  await exec('sh', ['-c', 'ubus call network.interface.wg0 down; sleep 1; ubus call network.interface.wg0 up']).catch(() => {});
+}
+
 // --- WireGuard status ---
 async function getWgStatus(): Promise<{ running: boolean; listenPort: string; peers: any[] }> {
   try {
@@ -158,6 +164,7 @@ const plugin: Plugin = {
             const body = await readJson<{ name: string; allowed_ip?: string }>(req);
             if (!body.name) { sendJson(res, 400, { error: 'name required' }); return; }
 
+            ctx.uci.invalidate('network'); // never write back a stale copy
             // Find next available IP
             const uciPeers = (await ctx.uci.sections('network')).filter(s => (s['.type'] as string).startsWith('wireguard_'));
             const usedIps = new Set(uciPeers.map(p => {
@@ -172,25 +179,30 @@ const plugin: Plugin = {
               }
             }
             if (!clientIp) { sendJson(res, 500, { error: 'No available IPs' }); return; }
+            if (!/^10\.0\.0\.\d{1,3}$/.test(clientIp)) { sendJson(res, 400, { error: 'Invalid address' }); return; }
 
             const keys = await genKey();
             const psk = await genPsk();
 
             // Save keys to files
-            const section = body.name.replace(/[^a-zA-Z0-9_-]/g, '_');
+            // UCI names allow only [A-Za-z0-9_]; anything else makes the whole file unreadable.
+            // The prefix keeps a client called "lan" from colliding with an interface.
+            const section = `peer_${body.name.replace(/[^a-zA-Z0-9_]/g, '_')}`;
+            const description = body.name.replace(/[\x00-\x1f'"\\]/g, '').trim();
+            if (await ctx.uci.get('network', section)) { sendJson(res, 409, { error: 'A client with this name already exists' }); return; }
             await writeFile(`${WG_DIR}/peer_${section}.key`, keys.privateKey, { mode: 0o600 });
             await writeFile(`${WG_DIR}/peer_${section}.psk`, psk, { mode: 0o600 });
 
             // Add UCI section
             const sid = await ctx.uci.addSection('network', 'wireguard_wg0', section);
-            await ctx.uci.set('network', sid, 'description', body.name);
+            await ctx.uci.set('network', sid, 'description', description);
             await ctx.uci.set('network', sid, 'public_key', keys.publicKey);
             await ctx.uci.set('network', sid, 'preshared_key', psk);
             await ctx.uci.set('network', sid, 'allowed_ips', [`${clientIp}/32`]);
             await ctx.uci.set('network', sid, 'persistent_keepalive', '25');
 
             // Reload WireGuard
-            await exec('sh', ['-c', 'ifdown wg0 2>/dev/null; sleep 1; ifup wg0 2>/dev/null']).catch(() => {});
+            await restartWg();
 
             sendJson(res, 201, {
               status: 'ok', name: body.name, section, publicKey: keys.publicKey,
@@ -201,10 +213,11 @@ const plugin: Plugin = {
         {
           method: 'DELETE', path: '/api/vpn/peers/:section',
           handler: async (_req, res, params) => {
+            ctx.uci.invalidate('network');
             await ctx.uci.deleteSection('network', params.section);
             await unlink(`${WG_DIR}/peer_${params.section}.key`).catch(() => {});
             await unlink(`${WG_DIR}/peer_${params.section}.psk`).catch(() => {});
-            await exec('sh', ['-c', 'ifdown wg0 2>/dev/null; sleep 1; ifup wg0 2>/dev/null']).catch(() => {});
+            await restartWg();
             sendJson(res, 200, { status: 'ok' });
           }
         },
@@ -279,7 +292,9 @@ PersistentKeepalive = 25
 
               const config = `[Interface]\nPrivateKey = ${privKey.trim()}\nAddress = ${clientIp}/24\nDNS = 192.168.50.1\n\n[Peer]\nPublicKey = ${serverPub}\nPresharedKey = ${psk.trim()}\nEndpoint = ${endpoint}:${listenPort}\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25`;
 
-              const { stdout } = await exec('qrencode', ['-t', 'SVG', '-o', '-'], { input: config } as any);
+              const qr = exec('qrencode', ['-t', 'SVG', '-o', '-'], { timeout: 8000 });
+              qr.child.stdin?.end(config); // execFile has no `input` option
+              const { stdout } = await qr;
               sendJson(res, 200, { qr_svg_base64: Buffer.from(stdout).toString('base64') });
             } catch (e) {
               sendJson(res, 500, { error: `QR generation failed: ${e}` });
