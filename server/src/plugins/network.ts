@@ -9,12 +9,61 @@ import type { Plugin, PluginContext, PluginRegistration } from '../types/plugin.
 
 const exec = promisify(execFile);
 
+// --- Packet steering ---
+// OpenWrt's network.globals.packet_steering: 0 off, 1 one core per port, 2 all cores.
+// network is per router and not synced, so the choice lives in laubter.perf (synced)
+// and each router applies it at startup and on save.
+const STEERING_MODES = ['0', '1', '2'];
+
+async function steeringNow(): Promise<string> {
+  const { stdout } = await exec('uci', ['-q', 'get', 'network.globals.packet_steering']).catch(() => ({ stdout: '' }));
+  return STEERING_MODES.includes(stdout.trim()) ? stdout.trim() : '0';
+}
+
+async function steeringWanted(ctx: PluginContext): Promise<string> {
+  const v = String(await ctx.uci.getValue('laubter', 'perf', 'packet_steering').catch(() => undefined) ?? '');
+  return STEERING_MODES.includes(v) ? v : '';
+}
+
+async function applySteering(ctx: PluginContext, mode: string): Promise<void> {
+  if (await steeringNow() === mode) return;
+  await exec('uci', ['set', `network.globals.packet_steering=${mode}`]);
+  await exec('uci', ['commit', 'network']);
+  ctx.uci.invalidate('network');
+  await exec('/etc/init.d/packet_steering', ['reload'], { timeout: 15000 }); // no network reload: nothing drops
+  ctx.log(`packet steering set to ${mode}`);
+}
+
 const plugin: Plugin = {
   manifest: { name: 'network', version: '1.0.0', description: 'Network interfaces, devices, routes' },
 
   async setup(ctx: PluginContext): Promise<PluginRegistration> {
+    // Settings sync restarts Laubter when laubter config changes: catch up with the other router
+    steeringWanted(ctx).then(m => { if (m) return applySteering(ctx, m); }).catch(e => ctx.log(`packet steering: ${e}`));
+
     return {
       routes: [
+        {
+          method: 'GET', path: '/api/network/packet-steering',
+          handler: async (_req, res) => {
+            sendJson(res, 200, { mode: await steeringNow(), wanted: await steeringWanted(ctx) });
+          }
+        },
+        {
+          method: 'PUT', path: '/api/network/packet-steering',
+          handler: async (req, res) => {
+            const { mode } = await readJson<{ mode?: string }>(req);
+            if (!STEERING_MODES.includes(String(mode))) { sendJson(res, 400, { error: 'mode must be 0, 1 or 2' }); return; }
+            try {
+              if (!(await ctx.uci.get('laubter', 'perf'))) await ctx.uci.addSection('laubter', 'perf', 'perf');
+              await ctx.uci.set('laubter', 'perf', 'packet_steering', String(mode));
+              await applySteering(ctx, String(mode));
+              sendJson(res, 200, { mode: await steeringNow() });
+            } catch (e: any) {
+              sendJson(res, 500, { error: e?.message ?? String(e) });
+            }
+          }
+        },
         {
           method: 'GET', path: '/api/network/interfaces',
           handler: async (_req, res) => {

@@ -3,7 +3,7 @@
   import { api } from '$lib/api/client';
   import { connected } from '$lib/stores/websocket';
   import { username, logout } from '$lib/stores/auth';
-  import { HardDrive, Server, Package, Power, RefreshCw, LogOut, Info, Plus, Trash2, Network, Gauge } from 'lucide-svelte';
+  import { HardDrive, Server, Package, Power, RefreshCw, LogOut, Info, Plus, Trash2, Network, Gauge, Cpu } from 'lucide-svelte';
   import MqttSettings from '$lib/components/MqttSettings.svelte';
 
   interface Plugin { name: string; version: string; description: string; }
@@ -30,6 +30,32 @@
   // Speed config
   let downloadMax = $state(1000);
   let uploadMax = $state(250);
+  let steering = $state('');
+  let steeringSaving = $state(false);
+  let steeringMsg = $state('');
+  const steeringModes = [
+    { id: '0', label: 'Off', hint: 'Each port\'s traffic is handled where its interrupt lands' },
+    { id: '1', label: 'One core per port', hint: 'OpenWrt\'s default: each port is pinned to one core' },
+    { id: '2', label: 'All cores', hint: 'Spreads each port\'s traffic over all cores. Best for multi-gigabit and PPPoE' },
+  ];
+
+  async function loadSteering() {
+    try { steering = (await api<{ mode: string }>('/api/network/packet-steering')).mode; } catch {}
+  }
+
+  async function saveSteering(mode: string) {
+    steeringSaving = true;
+    steeringMsg = '';
+    try {
+      steering = (await api<{ mode: string }>('/api/network/packet-steering', { method: 'PUT', body: JSON.stringify({ mode }) })).mode;
+      steeringMsg = 'Applied. The other router follows within a minute.';
+    } catch (e: any) {
+      steeringMsg = e?.message || 'Failed';
+    } finally {
+      steeringSaving = false;
+    }
+  }
+
   let speedServer = $state('');
   let speedServers = $state<{ id: string; name: string; location: string }[]>([]);
   let serversError = $state('');
@@ -150,7 +176,7 @@
     plugins = p.plugins;
     board = b;
     if (m) { memory = m.memory; storage = m.storage; uptime = m.uptime; }
-    await Promise.all([loadNetwork(), loadSpeedConfig()]);
+    await Promise.all([loadNetwork(), loadSpeedConfig(), loadSteering()]);
     loadSpeedServers();
   });
 </script>
@@ -274,6 +300,28 @@
           </div>
         {/each}
       {/if}
+
+      <!-- Packet steering -->
+      <div class="card p-5">
+        <div class="flex items-center gap-2 mb-1">
+          <Cpu size={16} class="text-[var(--color-accent-light)]" />
+          <span class="text-sm font-semibold text-[var(--color-text-primary)]">Packet steering</span>
+        </div>
+        <p class="text-xs text-[var(--color-text-muted)] mb-4">
+          Which CPU cores process incoming traffic. Applies to both routers, without interrupting the network.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {#each steeringModes as m (m.id)}
+            <button class="text-left px-3 py-2.5 rounded-lg border transition-colors disabled:opacity-50
+              {steering === m.id ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/10' : 'border-[var(--color-border)] hover:bg-[var(--color-surface-700)]/40'}"
+              disabled={steeringSaving} onclick={() => steering !== m.id && saveSteering(m.id)}>
+              <div class="text-sm font-medium text-[var(--color-text-primary)]">{m.label}</div>
+              <div class="text-[11px] text-[var(--color-text-muted)] mt-0.5">{m.hint}</div>
+            </button>
+          {/each}
+        </div>
+        {#if steeringMsg}<p class="text-xs text-[var(--color-text-muted)] mt-3">{steeringMsg}</p>{/if}
+      </div>
     </div>
 
     <!-- Apply bar -->
