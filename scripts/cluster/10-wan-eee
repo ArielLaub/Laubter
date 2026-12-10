@@ -1,8 +1,0 @@
-#!/bin/sh
-# /etc/hotplug.d/net/10-wan-eee, same on both routers (needs ethtool).
-# The standby's WAN port is almost idle, and the r8169 drops idle links with
-# Energy-Efficient Ethernet on: keep EEE off on the WAN port.
-[ "$ACTION" = add ] || exit 0
-[ "$INTERFACE" = "$(uci -q get network.wan.device)" ] || exit 0
-ethtool --set-eee "$INTERFACE" eee off 2>/dev/null
-exit 0
