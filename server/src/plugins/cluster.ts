@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { hostname } from 'node:os';
 import { promisify } from 'node:util';
-import { clusterSecret, holdsVip, localAddresses, peerHeaders } from '../core/cluster.js';
+import { clusterSecret, holdsVip, peerHeaders } from '../core/cluster.js';
 import { sendJson } from '../core/router.js';
 import { getLatestMetrics } from './system.js';
 import type { Plugin, PluginContext, PluginRegistration } from '../types/plugin.js';
@@ -61,9 +61,10 @@ async function roleEvents(): Promise<RoleEvent[]> {
 }
 
 async function localStatus(ctx: PluginContext): Promise<NodeStatus> {
-  const addrs = localAddresses();
   const own = String(await ctx.uci.getValue('laubter', 'cluster', 'self').catch(() => undefined) ?? '');
   const m = getLatestMetrics();
+  const wanStatus = await ctx.ubus.call<Record<string, any>>('network.interface.wan', 'status', {}).catch(() => ({} as Record<string, any>));
+  const wanAddr: string | null = wanStatus['ipv4-address']?.[0]?.address ?? null;
   const [keepalived, dhcp, dns, wanOk, lan, wan, conf, rel, up, load, sync, res, events] = await Promise.all([
     running('keepalived'), running('dnsmasq'), dnsUp(), ok('/etc/keepalived/wan_check.sh', []),
     read('/sys/class/net/eth0/carrier'), read('/sys/class/net/eth1/carrier'),
@@ -74,7 +75,7 @@ async function localStatus(ctx: PluginContext): Promise<NodeStatus> {
   return {
     name: hostname(), ip: own, ts: Date.now(), holdsVip: holdsVip(), keepalived,
     priority: prio ? Number(prio[1]) : null, wanOk, lanLink: lan === '1', wanLink: wan === '1',
-    wanIp: addrs.find(a => a.startsWith('192.168.1.')) ?? null, dhcp, dns,
+    wanIp: wanAddr, dhcp, dns,
     release: rel.match(/DISTRIB_RELEASE='([^']*)'/)?.[1] ?? '', uptime: Math.floor(parseFloat(up) || 0),
     load: load.split(' ').slice(0, 3).map(Number),
     cpu: m?.cpu ?? null, memPercent: m?.memPercent ?? null, temp: m?.temp ?? null,
@@ -96,10 +97,10 @@ export function assess(self: NodeStatus, peer: NodeStatus | null, peerError: str
   for (const n of nodes) {
     if (!n.keepalived) add('critical', `${n.name}: keepalived is not running`);
     if (!n.wanLink) add('warning', `${n.name}: WAN cable disconnected`);
-    else if (!n.wanOk) add('warning', `${n.name}: no answer from the ISP router`);
+    else if (!n.wanOk) add('warning', `${n.name}: no answer from the ISP (WAN up, upstream silent)`);
     if (!n.dns) add(n.holdsVip ? 'critical' : 'warning', `${n.name}: DNS is not answering`);
     if (n.holdsVip && n.sync) {
-      if (n.sync.text !== 'ok') add('warning', `Settings sync to the standby failed (${n.sync.text.replace(/^fail: /, '')})`);
+      if (!n.sync.text.startsWith('ok')) add('warning', `Settings sync to the standby failed (${n.sync.text.replace(/^fail: /, '')})`);
       else if (Date.now() - n.sync.at > 20 * 60_000) add('warning', 'Settings sync has not run for over 20 minutes');
     }
     if (n.holdsVip && !n.dhcp) add('critical', `${n.name}: active, but DHCP is not running`);
@@ -108,8 +109,8 @@ export function assess(self: NodeStatus, peer: NodeStatus | null, peerError: str
   if (peer) {
     if (self.reservations.hash !== peer.reservations.hash) add('warning', `DHCP reservations differ (${self.name}: ${self.reservations.count}, ${peer.name}: ${peer.reservations.count})`);
     if (self.release !== peer.release) add('warning', `OpenWrt versions differ (${self.release} and ${peer.release})`);
-    const best = [...nodes].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))[0];
-    if (holders.length === 1 && holders[0] !== best) add('warning', `Running on the backup router (${holders[0].name})`);
+    // The routers are equal: the active one keeps the gateway until its internet fails
+    if (self.priority !== peer.priority) add('warning', `Keepalived priorities differ (${self.name}: ${self.priority}, ${peer.name}: ${peer.priority}): one router is preferred`);
   }
   return { state: issues.some(i => i.level === 'critical') ? 'critical' : issues.length ? 'degraded' : 'healthy', issues };
 }

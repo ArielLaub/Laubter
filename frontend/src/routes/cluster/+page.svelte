@@ -12,7 +12,7 @@
   function checks(n: ClusterNode): { label: string; good: boolean; text: string }[] {
     return [
       { label: 'Keepalived', good: !!n.keepalived, text: n.keepalived ? 'Running' : 'Stopped' },
-      { label: 'ISP router', good: !!n.wanOk, text: !n.wanLink ? 'Cable disconnected' : n.wanOk ? 'Answers' : 'No answer' },
+      { label: 'ISP', good: !!n.wanOk, text: !n.wanLink ? 'Cable disconnected' : n.wanOk ? 'Answers' : 'No answer' },
       { label: 'LAN link', good: !!n.lanLink, text: n.lanLink ? 'Up' : 'Down' },
       { label: 'DNS', good: !!n.dns, text: n.dns ? 'Answers' : 'No answer' },
       { label: 'DHCP', good: n.dhcp === n.holdsVip, text: n.dhcp ? 'Serving' : n.holdsVip ? 'Stopped' : 'Off (standby)' },
@@ -23,7 +23,7 @@
       ['CPU', num(n.cpu, '%')], ['Memory', num(n.memPercent, '%')], ['Temperature', num(n.temp, '°C')], ['Uptime', dur(n.uptime)],
       ['WAN down', mbps(n.rxRate)], ['WAN up', mbps(n.txRate)], ['Connections', num(n.conns)], ['Reservations', num(n.reservations?.count)],
       ['Priority', num(n.priority)], ['WAN address', n.wanIp ?? '–'], ['OpenWrt', n.release || '–'],
-      ...(n.sync ? [['Settings sync', `${n.sync.text === 'ok' ? 'OK' : 'Failed'} ${new Date(n.sync.at).toLocaleTimeString()}`] as [string, string]] : []),
+      ...(n.sync ? [['Settings sync', `${n.sync.text === 'ok' ? 'OK' : n.sync.text.startsWith('ok') ? 'OK, without AdGuard' : 'Failed'} ${new Date(n.sync.at).toLocaleTimeString()}`] as [string, string]] : []),
     ];
   }
 </script>

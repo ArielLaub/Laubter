@@ -24,7 +24,9 @@
 
   // DDNS
   let showDdns = $state(false);
-  let ddns = $state({ enabled: '0', provider: 'duckdns', domain: '', interval: '300', hasToken: '0', publicIp: '' });
+  let ddns = $state({ enabled: '0', provider: 'duckdns', domain: '', interval: '300', hasToken: '0', publicIp: '', endpoint: '' });
+  let endpointSaving = $state(false);
+  let endpointMsg = $state('');
   let ddnsToken = $state('');
   let ddnsTesting = $state(false);
   let ddnsTestResult = $state<{ status: string; ip?: string; domain?: string } | null>(null);
@@ -130,6 +132,19 @@
     await api('/api/vpn/ddns', { method: 'PUT', body: JSON.stringify(body) });
     ddnsSaving = false;
     await loadDdns();
+  }
+
+  async function saveEndpoint() {
+    endpointSaving = true;
+    endpointMsg = '';
+    try {
+      await api('/api/vpn/endpoint', { method: 'PUT', body: JSON.stringify({ endpoint: ddns.endpoint }) });
+      endpointMsg = 'Saved. New client configs and QR codes use this address.';
+    } catch (e: any) {
+      endpointMsg = e?.message || 'Save failed';
+    } finally {
+      endpointSaving = false;
+    }
   }
 
   async function testDdns() {
@@ -293,16 +308,32 @@
   <div class="card overflow-hidden">
     <button class="w-full flex items-center justify-between px-5 py-3 text-left" onclick={() => showDdns = !showDdns}>
       <div>
-        <h2 class="text-sm font-semibold text-[var(--color-text-primary)]">Dynamic DNS</h2>
-        <div class="text-xs text-[var(--color-text-muted)]">{ddns.enabled === '1' ? `${ddns.domain}.duckdns.org` : 'Disabled'}</div>
+        <h2 class="text-sm font-semibold text-[var(--color-text-primary)]">Public address</h2>
+        <div class="text-xs text-[var(--color-text-muted)]">{ddns.endpoint || (ddns.enabled === '1' ? `${ddns.domain}.duckdns.org` : 'Automatic (WAN address)')}</div>
       </div>
       <ChevronDown size={16} class="text-[var(--color-text-muted)] transition-transform {showDdns ? 'rotate-180' : ''}" />
     </button>
 
     {#if showDdns}
       <div class="p-5 border-t border-[var(--color-border)] space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-[var(--color-text-primary)]">Enable DDNS</span>
+        <div>
+          <label class={label}>Address VPN clients connect to</label>
+          <div class="flex gap-2">
+            <input class="{input} font-mono" bind:value={ddns.endpoint} placeholder={ddns.publicIp || 'Static IP or host name'} />
+            <button class={btnPrimary} onclick={saveEndpoint} disabled={endpointSaving}>{endpointSaving ? 'Saving...' : 'Save'}</button>
+          </div>
+          <p class="text-xs text-[var(--color-text-muted)] mt-1.5">
+            Your static IP. Leave empty to use the Dynamic DNS name if it's on, or else this router's WAN address.
+            {#if ddns.publicIp}Current public IP: <span class="font-mono text-[var(--color-text-primary)]">{ddns.publicIp}</span>{/if}
+          </p>
+          {#if endpointMsg}<p class="text-xs text-[var(--color-text-muted)] mt-1">{endpointMsg}</p>{/if}
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-[var(--color-border)]">
+          <div>
+            <span class="text-sm text-[var(--color-text-primary)]">Dynamic DNS</span>
+            <div class="text-xs text-[var(--color-text-muted)]">Only needed if your ISP doesn't give you a static IP</div>
+          </div>
           <button class="w-10 h-5 rounded-full transition-colors relative {ddns.enabled === '1' ? 'bg-[rgba(34,197,94,0.3)]' : 'bg-[var(--color-surface-600)]'}"
             onclick={() => { ddns.enabled = ddns.enabled === '1' ? '0' : '1'; }}>
             <span class="absolute top-0.5 w-4 h-4 rounded-full transition-all {ddns.enabled === '1' ? 'left-5 bg-[var(--color-success)]' : 'left-0.5 bg-[var(--color-text-muted)]'}"></span>
@@ -338,10 +369,6 @@
             </div>
           </div>
 
-          {#if ddns.publicIp}
-            <div class="text-xs text-[var(--color-text-muted)]">Public IP: <span class="font-mono text-[var(--color-text-primary)]">{ddns.publicIp}</span></div>
-          {/if}
-
           {#if ddnsTestResult}
             <div class="text-xs px-3 py-2 rounded-lg {ddnsTestResult.status === 'ok' ? 'bg-[rgba(34,197,94,0.1)] text-[var(--color-success)]' : 'bg-[rgba(239,68,68,0.1)] text-[var(--color-danger)]'}">
               {ddnsTestResult.status === 'ok' ? `Success! ${ddnsTestResult.domain} → ${ddnsTestResult.ip}` : `Failed: ${ddnsTestResult.ip ?? 'unknown error'}`}
@@ -351,6 +378,11 @@
           <div class="flex gap-2">
             <button class={btnSecondary} onclick={testDdns} disabled={ddnsTesting}>{ddnsTesting ? 'Testing...' : 'Test Connection'}</button>
             <button class={btnPrimary} onclick={saveDdns} disabled={ddnsSaving}>{ddnsSaving ? 'Saving...' : 'Save DDNS'}</button>
+          </div>
+        {:else if ddns.domain}
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-[var(--color-text-muted)]">Off. {ddns.domain}.duckdns.org is no longer updated.</span>
+            <button class={btnSecondary} onclick={saveDdns} disabled={ddnsSaving}>{ddnsSaving ? 'Saving...' : 'Save'}</button>
           </div>
         {/if}
       </div>

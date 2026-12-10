@@ -1,5 +1,5 @@
 /**
- * VPN plugin — WireGuard server management, peer CRUD, QR codes, config export, DDNS.
+ * VPN plugin — WireGuard server management, peer CRUD, QR codes, config export, public address / optional DDNS.
  * Full feature parity with v1 laubter-vpn + laubter-ddns rpcd plugins.
  */
 
@@ -56,7 +56,69 @@ async function getWgStatus(): Promise<{ running: boolean; listenPort: string; pe
   }
 }
 
-// --- DDNS helpers ---
+// --- Client config ---
+class PeerKeyMissing extends Error {}
+
+/** Peers added by v1 are anonymous sections (cfgXXXXXX) whose key files are named after the description. */
+async function readPeerKeys(section: string, description: string): Promise<{ privKey: string; psk: string }> {
+  const names = [section, description.replace(/[^a-zA-Z0-9_]/g, '_')].filter(n => /^[A-Za-z0-9_]+$/.test(n));
+  for (const n of names) {
+    try {
+      const privKey = await readFile(`${WG_DIR}/peer_${n}.key`, 'utf-8');
+      const psk = await readFile(`${WG_DIR}/peer_${n}.psk`, 'utf-8');
+      return { privKey: privKey.trim(), psk: psk.trim() };
+    } catch {}
+  }
+  throw new PeerKeyMissing(`No private key for "${description || section}" on this router. Delete the client and add it again.`);
+}
+
+async function buildPeerConfig(ctx: PluginContext, section: string): Promise<string> {
+  const peer = await ctx.uci.get('network', section);
+  if (!peer) throw new PeerKeyMissing(`No VPN client "${section}"`);
+  const { privKey, psk } = await readPeerKeys(section, String(peer.description ?? ''));
+
+  const ifaces = await ctx.uci.sections('network', 'interface');
+  const wg0 = ifaces.find(i => i.proto === 'wireguard');
+  const serverPub = wg0?.private_key ? await derivePublicKey(wg0.private_key as string) : '';
+  const listenPort = wg0?.listen_port ?? '51820';
+  const clientIp = ((Array.isArray(peer.allowed_ips) ? peer.allowed_ips[0] : peer.allowed_ips) as string)?.replace('/32', '');
+
+  const endpoint = await vpnEndpoint(ctx);
+
+  return `[Interface]
+PrivateKey = ${privKey}
+Address = ${clientIp}/24
+DNS = 192.168.50.1
+
+[Peer]
+PublicKey = ${serverPub}
+PresharedKey = ${psk}
+Endpoint = ${endpoint}:${listenPort}
+AllowedIPs = 0.0.0.0/0, ::/0
+PersistentKeepalive = 25
+`;
+}
+
+// --- Public address ---
+const ENDPOINT_RE = /^[A-Za-z0-9.:-]{1,253}$/;
+
+async function configuredEndpoint(ctx: PluginContext): Promise<string> {
+  return String(await ctx.uci.getValue('laubter', 'vpn', 'endpoint').catch(() => undefined) ?? '').trim();
+}
+
+/** What client configs connect to: the set address (static IP), else the DDNS name, else this router's WAN address */
+async function vpnEndpoint(ctx: PluginContext): Promise<string> {
+  const set = await configuredEndpoint(ctx);
+  if (set) return set;
+  const ddns = await getDdnsConfig(ctx);
+  if (ddns.enabled === '1' && ddns.domain) return `${ddns.domain}.duckdns.org`;
+  try {
+    const wan = await ctx.ubus.call<Record<string, unknown>>('network.interface.wan', 'status', {});
+    return (wan['ipv4-address'] as { address: string }[])?.[0]?.address ?? '';
+  } catch { return ''; }
+}
+
+// --- DDNS helpers (optional: only needed without a static IP) ---
 async function getDdnsConfig(ctx: PluginContext): Promise<Record<string, string>> {
   try {
     const section = await ctx.uci.get('laubter', 'ddns');
@@ -227,47 +289,9 @@ const plugin: Plugin = {
           method: 'GET', path: '/api/vpn/peers/:section/config',
           handler: async (_req, res, params) => {
             try {
-              const privKey = await readFile(`${WG_DIR}/peer_${params.section}.key`, 'utf-8');
-              const psk = await readFile(`${WG_DIR}/peer_${params.section}.psk`, 'utf-8');
-
-              const ifaces = await ctx.uci.sections('network', 'interface');
-              const wg0 = ifaces.find(i => i.proto === 'wireguard');
-              const serverPriv = wg0?.private_key as string;
-              const serverPub = serverPriv ? await derivePublicKey(serverPriv) : '';
-              const listenPort = wg0?.listen_port ?? '51820';
-
-              const peer = await ctx.uci.get('network', params.section);
-              const allowedIps = Array.isArray(peer?.allowed_ips) ? peer.allowed_ips[0] : peer?.allowed_ips;
-              const clientIp = (allowedIps as string)?.replace('/32', '');
-
-              // Get endpoint (DDNS or WAN IP)
-              const ddns = await getDdnsConfig(ctx);
-              let endpoint = '';
-              if (ddns.enabled === '1' && ddns.domain) {
-                endpoint = `${ddns.domain}.duckdns.org`;
-              } else {
-                try {
-                  const wan = await ctx.ubus.call<Record<string, unknown>>('network.interface.wan', 'status', {});
-                  const addrs = wan['ipv4-address'] as { address: string }[];
-                  endpoint = addrs?.[0]?.address ?? '';
-                } catch {}
-              }
-
-              const config = `[Interface]
-PrivateKey = ${privKey.trim()}
-Address = ${clientIp}/24
-DNS = 192.168.50.1
-
-[Peer]
-PublicKey = ${serverPub}
-PresharedKey = ${psk.trim()}
-Endpoint = ${endpoint}:${listenPort}
-AllowedIPs = 0.0.0.0/0, ::/0
-PersistentKeepalive = 25
-`;
-              sendJson(res, 200, { config });
+              sendJson(res, 200, { config: await buildPeerConfig(ctx, params.section) });
             } catch (e) {
-              sendJson(res, 500, { error: `Config generation failed: ${e}` });
+              sendJson(res, e instanceof PeerKeyMissing ? 404 : 500, { error: e instanceof PeerKeyMissing ? e.message : `Config generation failed: ${e}` });
             }
           }
         },
@@ -275,29 +299,15 @@ PersistentKeepalive = 25
           method: 'GET', path: '/api/vpn/peers/:section/qr',
           handler: async (_req, res, params) => {
             try {
-              // Generate config first
-              const privKey = await readFile(`${WG_DIR}/peer_${params.section}.key`, 'utf-8');
-              const psk = await readFile(`${WG_DIR}/peer_${params.section}.psk`, 'utf-8');
-              const ifaces = await ctx.uci.sections('network', 'interface');
-              const wg0 = ifaces.find(i => i.proto === 'wireguard');
-              const serverPub = wg0?.private_key ? await derivePublicKey(wg0.private_key as string) : '';
-              const listenPort = wg0?.listen_port ?? '51820';
-              const peer = await ctx.uci.get('network', params.section);
-              const clientIp = ((Array.isArray(peer?.allowed_ips) ? peer.allowed_ips[0] : peer?.allowed_ips) as string)?.replace('/32', '');
-              const ddns = await getDdnsConfig(ctx);
-              let endpoint = ddns.enabled === '1' && ddns.domain ? `${ddns.domain}.duckdns.org` : '';
-              if (!endpoint) {
-                try { const wan = await ctx.ubus.call<Record<string, unknown>>('network.interface.wan', 'status', {}); endpoint = ((wan['ipv4-address'] as any[])?.[0]?.address) ?? ''; } catch {}
-              }
-
-              const config = `[Interface]\nPrivateKey = ${privKey.trim()}\nAddress = ${clientIp}/24\nDNS = 192.168.50.1\n\n[Peer]\nPublicKey = ${serverPub}\nPresharedKey = ${psk.trim()}\nEndpoint = ${endpoint}:${listenPort}\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25`;
-
+              const config = await buildPeerConfig(ctx, params.section);
               const qr = exec('qrencode', ['-t', 'SVG', '-o', '-'], { timeout: 8000 });
               qr.child.stdin?.end(config); // execFile has no `input` option
               const { stdout } = await qr;
               sendJson(res, 200, { qr_svg_base64: Buffer.from(stdout).toString('base64') });
-            } catch (e) {
-              sendJson(res, 500, { error: `QR generation failed: ${e}` });
+            } catch (e: any) {
+              if (e instanceof PeerKeyMissing) { sendJson(res, 404, { error: e.message }); return; }
+              const msg = e?.code === 'ENOENT' ? 'qrencode is not installed on this router (apk add qrencode)' : `QR generation failed: ${e}`;
+              sendJson(res, 500, { error: msg });
             }
           }
         },
@@ -325,7 +335,22 @@ PersistentKeepalive = 25
             // Get public IP
             let publicIp = '';
             try { const { stdout } = await exec('curl', ['-sf', '--max-time', '5', 'https://api.ipify.org']); publicIp = stdout.trim(); } catch {}
-            sendJson(res, 200, { ...config, publicIp, lastUpdate: lastDdns });
+            sendJson(res, 200, { ...config, publicIp, endpoint: await configuredEndpoint(ctx), lastUpdate: lastDdns });
+          }
+        },
+        {
+          method: 'PUT', path: '/api/vpn/endpoint',
+          handler: async (req, res) => {
+            const body = await readJson<{ endpoint?: string }>(req);
+            const endpoint = String(body.endpoint ?? '').trim();
+            if (endpoint && !ENDPOINT_RE.test(endpoint)) { sendJson(res, 400, { error: 'Enter an IP address or a host name' }); return; }
+            try {
+              if (!(await ctx.uci.get('laubter', 'vpn'))) await ctx.uci.addSection('laubter', 'vpn', 'vpn');
+              await ctx.uci.set('laubter', 'vpn', 'endpoint', endpoint);
+              sendJson(res, 200, { status: 'ok' });
+            } catch (e) {
+              sendJson(res, 500, { error: String(e) });
+            }
           }
         },
         {

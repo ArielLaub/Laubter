@@ -45,7 +45,27 @@ function checkInstalled(): Promise<boolean> {
   });
 }
 
-function runWanSpeedTest(ws: PluginContext['ws'], log: (msg: string) => void): void {
+// Nearby servers for the Settings picker. Automatic picks the lowest ping, which can be
+// a server that cannot fill the line (e.g. one on the ISP's own network)
+interface SpeedServer { id: string; name: string; location: string }
+let serversCache: { at: number; list: SpeedServer[] } | null = null;
+function listServers(): Promise<SpeedServer[]> {
+  if (serversCache && Date.now() - serversCache.at < 10 * 60_000) return Promise.resolve(serversCache.list);
+  return new Promise((resolve, reject) => {
+    execFile(SPEEDTEST_BIN, ['-L', '-f', 'json', '--accept-license', '--accept-gdpr'], { timeout: 30000 }, (err, stdout) => {
+      if (err) { reject(err); return; }
+      try {
+        const list = (JSON.parse(stdout).servers ?? []).map((x: any) => ({
+          id: String(x.id), name: String(x.name ?? ''), location: [x.location, x.country].filter(Boolean).join(', '),
+        }));
+        serversCache = { at: Date.now(), list };
+        resolve(list);
+      } catch (e) { reject(e); }
+    });
+  });
+}
+
+function runWanSpeedTest(ws: PluginContext['ws'], log: (msg: string) => void, serverId = ''): void {
   if (speedState.running) return;
   speedState = {
     running: true, phase: 'ping', download: 0, upload: 0, ping: 0, jitter: 0,
@@ -55,7 +75,7 @@ function runWanSpeedTest(ws: PluginContext['ws'], log: (msg: string) => void): v
   ws.push('diagnostics:speedtest', speedState);
 
   const proc = spawn(SPEEDTEST_BIN, [
-    '--progress=yes', '--accept-license', '--accept-gdpr'
+    '--progress=yes', '--accept-license', '--accept-gdpr', ...(serverId ? ['-s', serverId] : [])
   ], { stdio: ['ignore', 'pipe', 'pipe'] });
 
   let fullOutput = '';
@@ -225,8 +245,16 @@ const plugin: Plugin = {
         handler: async (_req, res) => {
           if (!speedState.installed) { sendJson(res, 501, { error: 'Speedtest CLI not installed' }); return; }
           if (speedState.running) { sendJson(res, 409, { error: 'Test already running' }); return; }
-          runWanSpeedTest(ctx.ws, ctx.log);
+          const server = String(await ctx.uci.getValue('laubter', 'speed', 'server').catch(() => undefined) ?? '');
+          runWanSpeedTest(ctx.ws, ctx.log, /^\d{1,9}$/.test(server) ? server : '');
           sendJson(res, 200, { status: 'started' });
+        }
+      },
+      {
+        method: 'GET', path: '/api/diagnostics/speedtest/servers',
+        handler: async (_req, res) => {
+          try { sendJson(res, 200, { servers: await listServers() }); }
+          catch (e) { sendJson(res, 502, { error: `Could not list servers: ${String(e).slice(0, 200)}` }); }
         }
       },
       { method: 'GET', path: '/api/diagnostics/speedtest/status', handler: (_req, res) => { sendJson(res, 200, speedState); } },

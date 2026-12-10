@@ -260,9 +260,10 @@ const plugin: Plugin = {
             try {
               const dlMax = await ctx.uci.getValue('laubter', 'speed', 'download_max') ?? '1000';
               const ulMax = await ctx.uci.getValue('laubter', 'speed', 'upload_max') ?? '250';
-              sendJson(res, 200, { downloadMax: parseInt(String(dlMax)) || 1000, uploadMax: parseInt(String(ulMax)) || 250 });
+              const server = String(await ctx.uci.getValue('laubter', 'speed', 'server') ?? '');
+              sendJson(res, 200, { downloadMax: parseInt(String(dlMax)) || 1000, uploadMax: parseInt(String(ulMax)) || 250, server });
             } catch {
-              sendJson(res, 200, { downloadMax: 1000, uploadMax: 250 });
+              sendJson(res, 200, { downloadMax: 1000, uploadMax: 250, server: '' });
             }
           }
         },
@@ -270,7 +271,7 @@ const plugin: Plugin = {
           method: 'PUT', path: '/api/system/speed-config',
           handler: async (req, res) => {
             try {
-              const body = await import('../core/router.js').then(m => m.readJson<{ downloadMax: number; uploadMax: number }>(req));
+              const body = await import('../core/router.js').then(m => m.readJson<{ downloadMax: number; uploadMax: number; server?: string }>(req));
               // Ensure laubter config and speed section exist
               try { await ctx.uci.load('laubter'); } catch {
                 // Config might not exist yet — create it
@@ -280,11 +281,21 @@ const plugin: Plugin = {
                 await exec('touch', ['/etc/config/laubter']);
                 ctx.uci.invalidate('laubter');
               }
-              try { await ctx.uci.get('laubter', 'speed'); } catch {
+              const dl = Math.round(Number(body.downloadMax));
+              const ul = Math.round(Number(body.uploadMax));
+              if (!(dl > 0 && dl <= 100000 && ul > 0 && ul <= 100000)) {
+                sendJson(res, 400, { error: 'Speeds must be between 1 and 100000 Mbps' });
+                return;
+              }
+              const server = String(body.server ?? '').trim();
+              if (!/^\d{0,9}$/.test(server)) { sendJson(res, 400, { error: 'Invalid speed test server' }); return; }
+              // get() returns undefined (it does not throw) when the section is missing
+              if (!(await ctx.uci.get('laubter', 'speed'))) {
                 await ctx.uci.addSection('laubter', 'speed', 'speed');
               }
-              await ctx.uci.set('laubter', 'speed', 'download_max', String(body.downloadMax));
-              await ctx.uci.set('laubter', 'speed', 'upload_max', String(body.uploadMax));
+              await ctx.uci.set('laubter', 'speed', 'download_max', String(dl));
+              await ctx.uci.set('laubter', 'speed', 'upload_max', String(ul));
+              if (body.server !== undefined) await ctx.uci.set('laubter', 'speed', 'server', server); // empty = automatic
               sendJson(res, 200, { status: 'ok' });
             } catch (err: any) {
               sendJson(res, 500, { error: err.message });

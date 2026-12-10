@@ -1,6 +1,6 @@
 # Laubter
 
-An opinionated web UI that ties together **OpenWrt**, **ASUS ZenWiFi (AiMesh)** and **Home Assistant** into a single dashboard, with a curated set of self-hosted services (WireGuard, AdGuard Home, DuckDNS).
+An opinionated web UI that ties together **OpenWrt**, **ASUS ZenWiFi (AiMesh)** and **Home Assistant** into a single dashboard, with a curated set of self-hosted services (WireGuard, AdGuard Home, optional DuckDNS).
 
 This is not a general-purpose OpenWrt UI. It's built for one stack: an OpenWrt router doing routing/firewall/DHCP/DNS, an ASUS AiMesh system doing WiFi, and Home Assistant running the house.
 
@@ -24,7 +24,7 @@ Everything is a plugin under `server/src/plugins/` (system, network, dhcp, firew
 - **Clients**: DHCP leases + mesh clients with per-AP placement
 - **Mesh**: AiMesh topology, backhaul, client binding, node management, WiFi settings
 - **Firewall / DHCP**: zones, port forwards, rules, static leases
-- **VPN**: WireGuard server, peers with QR codes, DuckDNS (updated automatically)
+- **VPN**: WireGuard server, peers with QR codes; the public address clients connect to is a fixed IP (`laubter.vpn.endpoint`), with DuckDNS as an option for an ISP without a static IP
 - **AdGuard Home**: stats, filters, rewrites, clients, query log
 - **Diagnostics**: Ookla speed test, LAN speed test, ping/traceroute
 - **Home Assistant**: router sensors via MQTT discovery (see below)
@@ -54,8 +54,12 @@ Both routers run Laubter; `http://<VIP>:3001` reaches whichever holds the VIP (k
 
 - `uci laubter.cluster`: `vip`, `peer`, `self` (this node's own address)
 - `/etc/laubter_cluster_secret` (0600, identical on both): signs peer requests and sessions, so a sign-in survives a switchover
-- DuckDNS and MQTT run only on the VIP holder. The live feed (`/ws`) needs a session.
-- Settings sync: main pushes DHCP, AdGuard, firewall, WireGuard and Laubter settings to the standby every 5 minutes when they change (`scripts/cluster/`, key locked to `sync-recv.sh`). Not synced: the rest of the network config and client keys for QR codes. Edits made on the standby are overwritten by main's next change.
+- DuckDNS (when on) and MQTT run only on the VIP holder. The live feed (`/ws`) needs a session.
+- Settings sync (`scripts/cluster/`, same scripts on both, keys locked to `sync-recv.sh`): every minute the **active** router sends DHCP, AdGuard, firewall, WireGuard and Laubter settings to the standby if they changed. An older AdGuard skips a newer one's settings. Not synced: the rest of the network config and client keys for QR codes.
+- The routers are equal (keepalived priority 100 on both, +10 for the gateway holder): the active router keeps the gateway until its internet fails. There is no preferred router and no handback.
+- WAN: the ONT (PPPoE, static IP) and both routers' WAN ports share an isolated VLAN on the switch. Only the VIP holder dials (`role.sh`: `ifup`/`ifdown wan`, `network.wan.auto=0` on both). `wan_check.sh` (keepalived, same on both; in `scripts/cluster/`) pings the next hop when WAN is up, and otherwise checks that the ISP answers PPPoE discovery (needs `pppoe-discovery`). The standby reaches the internet through the active router (`peer-route.sh`, run by `role.sh` and `99-ha-standby`: on the standby only, as both would loop traffic). EEE stays off on the WAN port (`10-wan-eee`): the idle standby link drops with it on.
+- Router-side scripts are installed by hand (not by `deploy.sh`): `sync-send.sh`, `sync-recv.sh` and `peer-route.sh` go in `/etc/laubter.d/`, `wan_check.sh` in `/etc/keepalived/`, `99-ha-standby` in `/etc/hotplug.d/iface/`, `10-wan-eee` in `/etc/hotplug.d/net/`. Packages: `pppoe-discovery`, `ethtool`.
+- Only the VIP holder serves DHCP. `role.sh` starts and stops dnsmasq on switchover, and `99-ha-standby` (`/etc/hotplug.d/iface/`) stops it again on the standby if an interface event restarts it.
 
 ## Setup & deploy
 

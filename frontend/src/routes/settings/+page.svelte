@@ -30,7 +30,12 @@
   // Speed config
   let downloadMax = $state(1000);
   let uploadMax = $state(250);
+  let speedServer = $state('');
+  let speedServers = $state<{ id: string; name: string; location: string }[]>([]);
+  let serversError = $state('');
   let speedSaving = $state(false);
+  let speedMsg = $state('');
+  let speedErr = $state(false);
 
   async function loadNetwork() {
     netLoading = true;
@@ -80,16 +85,36 @@
     netDirty = false;
   }
 
+  async function loadSpeedServers() {
+    try {
+      speedServers = (await api<{ servers: { id: string; name: string; location: string }[] }>('/api/diagnostics/speedtest/servers')).servers;
+      serversError = '';
+    } catch (e: any) {
+      serversError = e?.message || 'Could not load servers';
+    }
+  }
+
   async function loadSpeedConfig() {
-    const data = await api<{ downloadMax: number; uploadMax: number }>('/api/system/speed-config').catch(() => ({ downloadMax: 1000, uploadMax: 250 }));
+    const data = await api<{ downloadMax: number; uploadMax: number; server?: string }>('/api/system/speed-config').catch(() => ({ downloadMax: 1000, uploadMax: 250, server: '' }));
     downloadMax = data.downloadMax;
     uploadMax = data.uploadMax;
+    speedServer = data.server ?? '';
   }
 
   async function saveSpeedConfig() {
     speedSaving = true;
-    await api('/api/system/speed-config', { method: 'PUT', body: JSON.stringify({ downloadMax, uploadMax }) });
-    speedSaving = false;
+    speedMsg = '';
+    try {
+      await api('/api/system/speed-config', { method: 'PUT', body: JSON.stringify({ downloadMax, uploadMax, server: speedServer }) });
+      await loadSpeedConfig();
+      speedErr = false;
+      speedMsg = 'Saved';
+    } catch (e: any) {
+      speedErr = true;
+      speedMsg = e?.message || 'Save failed';
+    } finally {
+      speedSaving = false;
+    }
   }
 
   async function restartServer() {
@@ -126,6 +151,7 @@
     board = b;
     if (m) { memory = m.memory; storage = m.storage; uptime = m.uptime; }
     await Promise.all([loadNetwork(), loadSpeedConfig()]);
+    loadSpeedServers();
   });
 </script>
 
@@ -283,7 +309,25 @@
           <input type="number" class="{input} font-mono" bind:value={uploadMax} />
         </div>
       </div>
-      <div class="flex justify-end mt-4">
+      <div class="mt-4">
+        <label class={label}>Speed test server</label>
+        <select class={input} bind:value={speedServer}>
+          <option value="">Automatic (lowest ping)</option>
+          {#if speedServer && !speedServers.some(s => s.id === speedServer)}
+            <option value={speedServer}>Server {speedServer}</option>
+          {/if}
+          {#each speedServers as s (s.id)}
+            <option value={s.id}>{s.name} · {s.location}</option>
+          {/each}
+        </select>
+        <p class="text-xs text-[var(--color-text-muted)] mt-1.5">
+          {serversError || 'Automatic can pick a nearby server that can\'t fill a fast line. If results look low, choose a server here.'}
+        </p>
+      </div>
+      <div class="flex justify-end items-center gap-3 mt-4">
+        {#if speedMsg}
+          <span class="text-xs {speedErr ? 'text-red-400' : 'text-[var(--color-text-muted)]'}">{speedMsg}</span>
+        {/if}
         <button class="px-4 py-1.5 rounded-lg text-sm font-medium bg-[var(--color-accent)] text-white hover:brightness-110 disabled:opacity-50"
           disabled={speedSaving} onclick={saveSpeedConfig}>
           {speedSaving ? 'Saving...' : 'Save'}
