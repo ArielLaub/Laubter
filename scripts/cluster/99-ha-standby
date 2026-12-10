@@ -2,9 +2,16 @@
 # /etc/hotplug.d/iface/99-ha-standby, same on both routers.
 # A network reload or interface event makes procd start dnsmasq again, even on the
 # standby. Only the VIP holder may serve DHCP (role.sh), so stop it there again.
-# Also keeps the route through the other router on the standby only (peer-route.sh).
+# Also keeps the route through the other router on the standby only (peer-route.sh),
+# and flushes connection tracking when the active router's WAN comes up.
 case "$ACTION" in ifup|ifupdate) ;; *) exit 0 ;; esac
 VIP=$(uci -q get laubter.cluster.vip); [ -n "$VIP" ] || exit 0
+# WAN just came up on the active router (only it dials): flows that started while it
+# was dialing were set up without NAT and would go out unmasqueraded. Start them over.
+if [ "$ACTION" = ifup ] && [ "$INTERFACE" = wan ] && ip -4 addr show br-lan | grep -q "inet $VIP/"; then
+  conntrack -F >/dev/null 2>&1
+  logger -t ha-role "wan up: connection tracking flushed"
+fi
 (
   sleep 5
   /etc/laubter.d/peer-route.sh # an interface event can drop or restore routes
