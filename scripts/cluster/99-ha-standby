@@ -8,9 +8,15 @@ case "$ACTION" in ifup|ifupdate) ;; *) exit 0 ;; esac
 VIP=$(uci -q get laubter.cluster.vip); [ -n "$VIP" ] || exit 0
 # WAN just came up on the active router (only it dials): flows that started while it
 # was dialing were set up without NAT and would go out unmasqueraded. Start them over.
-if [ "$ACTION" = ifup ] && [ "$INTERFACE" = wan ] && ip -4 addr show br-lan | grep -q "inet $VIP/"; then
-  conntrack -F >/dev/null 2>&1
-  logger -t ha-role "wan up: connection tracking flushed"
+if [ "$ACTION" = ifup ] && [ "$INTERFACE" = wan ]; then
+  if ip -4 addr show br-lan | grep -q "inet $VIP/"; then
+    conntrack -F >/dev/null 2>&1
+    logger -t ha-role "wan up: connection tracking flushed"
+  else
+    # Safety net: a standby must never hold a PPPoE session (the static IP would move to it)
+    ifdown wan
+    logger -t ha-role "standby: hung up a PPPoE session"
+  fi
 fi
 (
   sleep 5
