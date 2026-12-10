@@ -13,7 +13,7 @@ if [ "$(echo "$S" | jsonfilter -e '@.up')" = true ]; then
 fi
 DEV=$(uci -q get network.wan.device); C=/tmp/wan_check.pado
 [ -n "$DEV" ] || exit 1
-ip link set "$DEV" up 2>/dev/null # ifdown leaves the port down, with no carrier
+ip link set "$DEV" up 2>/dev/null # normally held up by network.wanlink; ifdown wan alone would leave it down
 [ "$(cat /sys/class/net/$DEV/carrier 2>/dev/null)" = 1 ] || exit 1
 if [ -f $C ] && [ $(( $(date +%s) - $(date -r $C +%s) )) -lt 30 ]; then [ "$(cat $C)" = ok ]; exit; fi
 pppoe-discovery -I "$DEV" -t 1 -a 1 -Q >/dev/null 2>&1 && echo ok > $C || echo fail > $C
