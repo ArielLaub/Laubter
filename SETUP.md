@@ -25,9 +25,9 @@ node --version  # v22.22.2
 rm -rf /tmp/node-v22* /tmp/node.tar
 ```
 
-### Small disk (router-2)
+### Small disk
 
-The 128 MB binary doesn't fit a default 100 MB root. Store it as `/usr/local/lib/node.gz` (`gzip -9`); the init script unpacks it to RAM.
+The 128 MB binary doesn't fit a default 100 MB root (both twins now use the full storage, so this only matters on a fresh image). Store it as `/usr/local/lib/node.gz` (`gzip -9`); the init script unpacks it to RAM.
 
 ### Why not Bun?
 

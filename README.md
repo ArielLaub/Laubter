@@ -50,6 +50,8 @@ Topics: `<prefix>/sensor/<id>` (default prefix `router`), availability on `<pref
 
 ## Cluster (two routers, one gateway address)
 
+The two routers are twins with no primary: **Tzili** (`router-tzili.lan`, 192.168.50.2) and **Gili** (`router-gili.lan`, 192.168.50.3), the same hardware, config and priority. `router.lan` is the gateway (VIP 192.168.50.1), whichever twin holds it. Local names: AdGuard forwards `.lan` to dnsmasq at the VIP (port 5353), and every DHCP reservation has `dns=1`, so names survive a switchover (leases are not shared).
+
 Both routers run Laubter; `http://<VIP>:3001` reaches whichever holds the VIP (keepalived). The **Cluster** page shows both nodes and the gateway's health from either one. Each node polls the other at `/api/cluster/node` with HMAC-signed requests.
 
 - `uci laubter.cluster`: `vip`, `peer`, `self` (this node's own address)
