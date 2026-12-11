@@ -517,7 +517,12 @@ const plugin: Plugin = {
             try {
               const { stdout: domainRaw } = await exec('uci', ['get', 'dhcp.@dnsmasq[0].domain']).catch(() => ({ stdout: 'lan' }));
               const domain = domainRaw.trim() || 'lan';
-              const localUpstream = `[/${domain}/]127.0.0.1:${DNSMASQ_LOCAL_PORT}`;
+              // In a cluster only the active router runs dnsmasq, so forward to the gateway address:
+              // either router's AdGuard then reaches it. Alone, the router forwards to itself.
+              const { stdout: vipRaw } = await exec('uci', ['-q', 'get', 'laubter.cluster.vip']).catch(() => ({ stdout: '' }));
+              const dnsmasqHost = vipRaw.trim() || '127.0.0.1';
+              const localUpstream = `[/${domain}/]${dnsmasqHost}:${DNSMASQ_LOCAL_PORT}`;
+              const restartDnsmasq = () => exec('sh', ['-c', 'pidof dnsmasq >/dev/null && /etc/init.d/dnsmasq restart || true']).catch(() => {}); // never start it on the standby
 
               // Get current AdGuard DNS config
               const dnsInfo = await adguardGet('/control/dns_info') as any;
@@ -528,13 +533,11 @@ const plugin: Plugin = {
                 // 1. Set dnsmasq to listen on port 5353
                 await exec('uci', ['set', `dhcp.@dnsmasq[0].port=${DNSMASQ_LOCAL_PORT}`]);
                 await exec('uci', ['commit', 'dhcp']);
-                await exec('/etc/init.d/dnsmasq', ['restart']).catch(() => {});
+                await restartDnsmasq();
 
                 // 2. Add local upstream to AdGuard via API
-                if (!upstreams.some(u => u.includes(`[/${domain}/]`))) {
-                  upstreams = [localUpstream, ...upstreams];
-                }
-                localPtrs = [`127.0.0.1:${DNSMASQ_LOCAL_PORT}`];
+                upstreams = [localUpstream, ...upstreams.filter(u => !u.includes(`[/${domain}/]`))];
+                localPtrs = [`${dnsmasqHost}:${DNSMASQ_LOCAL_PORT}`];
 
                 await adguardPost('/control/dns_config', {
                   upstream_dns: upstreams,
@@ -545,7 +548,7 @@ const plugin: Plugin = {
                 // 1. Disable dnsmasq DNS
                 await exec('uci', ['set', 'dhcp.@dnsmasq[0].port=0']);
                 await exec('uci', ['commit', 'dhcp']);
-                await exec('/etc/init.d/dnsmasq', ['restart']).catch(() => {});
+                await restartDnsmasq();
 
                 // 2. Remove local upstream from AdGuard via API
                 upstreams = upstreams.filter(u => !u.includes(`[/${domain}/]`));
