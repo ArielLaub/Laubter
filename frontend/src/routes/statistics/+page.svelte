@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, onDestroy, tick } from 'svelte';
-  import { subscribe } from '$lib/stores/websocket';
-  import { api } from '$lib/api/client';
+  import { subscribe } from '#lib/stores/websocket.ts';
+  import { api } from '#lib/api/client.ts';
   import uPlot from 'uplot';
-  import { Cpu, HardDrive, Activity, ArrowDown, ArrowUp } from 'lucide-svelte';
+  import { Cpu, HardDrive, Activity, ArrowDown, ArrowUp } from '@lucide/svelte';
 
   // Gauge helpers (same as dashboard)
   function makeArc(r: number, cx: number, cy: number, sweep = 240, start = 150): string {

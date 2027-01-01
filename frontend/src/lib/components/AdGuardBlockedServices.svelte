@@ -8,8 +8,8 @@
    * icon. Selected services are stored as an array of IDs in AGH config.
    */
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Save, Search } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Save, Search } from '@lucide/svelte';
 
   interface Service { id: string; name: string; icon_svg?: string; rules?: string[]; }
   /**

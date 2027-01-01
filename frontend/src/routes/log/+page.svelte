@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Search, RefreshCw, ArrowDown } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Search, RefreshCw, ArrowDown } from '@lucide/svelte';
 
   let lines = $state<string[]>([]);
   let search = $state('');

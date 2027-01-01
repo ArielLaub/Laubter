@@ -12,8 +12,8 @@
    *   - DoH/DoT/DoQ upstreams use scheme prefixes: https://, tls://, quic://
    */
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Save, RefreshCw, AlertTriangle, Check, X } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Save, RefreshCw, AlertTriangle, Check, X } from '@lucide/svelte';
 
   interface DnsConfig {
     upstream_dns?: string[];

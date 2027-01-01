@@ -1,6 +1,6 @@
 /** Auth store — manages login state */
 import { writable, get } from 'svelte/store';
-import { api } from '$lib/api/client';
+import { api } from '#lib/api/client.ts';
 
 export const authenticated = writable(false);
 export const username = writable('');

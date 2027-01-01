@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { cluster, stateColor, type ClusterNode } from '$lib/stores/cluster';
-  import { TriangleAlert, CircleX } from 'lucide-svelte';
+  import { cluster, stateColor, type ClusterNode } from '#lib/stores/cluster.ts';
+  import { TriangleAlert, CircleX } from '@lucide/svelte';
 
   const c = $derived($cluster.status);
   const title = { healthy: 'Healthy, failover ready', degraded: 'Working, with warnings', critical: 'Needs attention' };

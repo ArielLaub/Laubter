@@ -9,8 +9,8 @@
    * section here + a corresponding endpoint in plugins/aimesh.ts.
    */
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Server, Wifi, Shield, Activity, Cpu, Save, Download, RefreshCw, AlertTriangle } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Server, Wifi, Shield, Activity, Cpu, Save, Download, RefreshCw, AlertTriangle } from '@lucide/svelte';
 
   type SubTab = 'system' | 'firmware' | 'wifi-advanced' | 'mac-filter' | 'smart-connect' | 'switch' | 'backup';
   let subTab = $state<SubTab>('system');

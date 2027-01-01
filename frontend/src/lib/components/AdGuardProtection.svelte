@@ -13,8 +13,8 @@
    * the per-engine fields are absent.
    */
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Shield, Baby, Search } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Shield, Baby, Search } from '@lucide/svelte';
 
   let sb = $state(false);
   let pc = $state(false);

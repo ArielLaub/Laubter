@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Wifi, WifiOff, Plus, Trash2, Download, QrCode, Copy, ChevronDown, X, RefreshCw } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Wifi, WifiOff, Plus, Trash2, Download, QrCode, Copy, ChevronDown, X, RefreshCw } from '@lucide/svelte';
 
   interface Peer {
     section: string; description: string; publicKey: string; allowedIps: string;

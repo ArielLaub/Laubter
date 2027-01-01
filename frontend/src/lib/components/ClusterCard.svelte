@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cluster, stateColor } from '$lib/stores/cluster';
+  import { cluster, stateColor } from '#lib/stores/cluster.ts';
   const c = $derived($cluster.status);
 </script>
 
