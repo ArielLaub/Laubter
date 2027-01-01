@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { subscribe } from '$lib/stores/websocket';
-  import { api } from '$lib/api/client';
-  import { Plus, Pencil, Trash2, ArrowRight, Search } from 'lucide-svelte';
+  import { subscribe } from '#lib/stores/websocket.ts';
+  import { api } from '#lib/api/client.ts';
+  import { Plus, Pencil, Trash2, ArrowRight, Search } from '@lucide/svelte';
 
   type Tab = 'leases' | 'hosts' | 'dns' | 'pools' | 'settings';
   type Section = Record<string, string | string[] | boolean>;

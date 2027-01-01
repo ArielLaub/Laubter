@@ -1,12 +1,12 @@
 <script lang="ts">
   import '../app.css';
   import { page } from '$app/state';
-  import { init, connected } from '$lib/stores/websocket';
-  import { authenticated, username, checkAuth, login, logout } from '$lib/stores/auth';
+  import { init, connected } from '#lib/stores/websocket.ts';
+  import { authenticated, username, checkAuth, login, logout } from '#lib/stores/auth.ts';
   import { onMount } from 'svelte';
-  import { LayoutDashboard, Wifi, Users, Shield, ShieldCheck, Lock, Settings, Server, Menu, X, BarChart3, ScrollText, LogOut, Sun, Moon, Activity, Network } from 'lucide-svelte';
-  import { toasts } from '$lib/stores/toast';
-  import { theme, toggleTheme, applyTheme } from '$lib/stores/theme';
+  import { LayoutDashboard, Wifi, Users, Shield, ShieldCheck, Lock, Settings, Server, Menu, X, BarChart3, ScrollText, LogOut, Sun, Moon, Activity, Network } from '@lucide/svelte';
+  import { toasts } from '#lib/stores/toast.ts';
+  import { theme, toggleTheme, applyTheme } from '#lib/stores/theme.ts';
 
   let { children } = $props();
   let mobileOpen = $state(false);

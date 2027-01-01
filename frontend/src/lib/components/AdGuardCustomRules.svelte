@@ -15,8 +15,8 @@
    * never lies to it about the blocked third-party requests.
    */
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Save, AlertTriangle, BookOpen } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Save, AlertTriangle, BookOpen } from '@lucide/svelte';
 
   let rules = $state('');
   let originalRules = $state('');

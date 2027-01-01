@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { connected } from '$lib/stores/websocket';
-  import { username, logout } from '$lib/stores/auth';
-  import { HardDrive, Server, Package, Power, RefreshCw, LogOut, Info, Plus, Trash2, Network, Gauge, Cpu } from 'lucide-svelte';
-  import MqttSettings from '$lib/components/MqttSettings.svelte';
+  import { api } from '#lib/api/client.ts';
+  import { connected } from '#lib/stores/websocket.ts';
+  import { username, logout } from '#lib/stores/auth.ts';
+  import { HardDrive, Server, Package, Power, RefreshCw, LogOut, Info, Plus, Trash2, Network, Gauge, Cpu } from '@lucide/svelte';
+  import MqttSettings from '#lib/components/MqttSettings.svelte';
 
   interface Plugin { name: string; version: string; description: string; }
   type Tab = 'network' | 'speed' | 'homeassistant' | 'system' | 'plugins';

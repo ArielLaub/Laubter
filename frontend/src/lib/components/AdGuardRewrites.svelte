@@ -11,8 +11,8 @@
    * IPv6, or another domain (CNAME-style).
    */
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Plus, Trash2, Edit2, Check, X } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Plus, Trash2, Edit2, Check, X } from '@lucide/svelte';
 
   interface Rewrite { domain: string; answer: string; }
   let rewrites = $state<Rewrite[]>([]);

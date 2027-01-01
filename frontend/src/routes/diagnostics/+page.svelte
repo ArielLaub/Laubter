@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { subscribe } from '$lib/stores/websocket';
-  import { api } from '$lib/api/client';
-  import { ArrowDown, ArrowUp, Wifi, Globe, Search, Radio } from 'lucide-svelte';
+  import { subscribe } from '#lib/stores/websocket.ts';
+  import { api } from '#lib/api/client.ts';
+  import { ArrowDown, ArrowUp, Wifi, Globe, Search, Radio } from '@lucide/svelte';
 
   type Tab = 'speedtest' | 'ping' | 'traceroute' | 'dns';
   let activeTab = $state<Tab>('speedtest');

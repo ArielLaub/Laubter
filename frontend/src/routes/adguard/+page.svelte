@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { subscribe } from '$lib/stores/websocket';
-  import { ShieldCheck, ShieldOff, Search, Ban, Clock, Activity, Plus, Trash2, RefreshCw, Users, Pause, FileText, Globe, ArrowRightLeft } from 'lucide-svelte';
-  import AdGuardCustomRules from '$lib/components/AdGuardCustomRules.svelte';
-  import AdGuardBlockedServices from '$lib/components/AdGuardBlockedServices.svelte';
-  import AdGuardClients from '$lib/components/AdGuardClients.svelte';
-  import AdGuardRewrites from '$lib/components/AdGuardRewrites.svelte';
-  import AdGuardDnsSettings from '$lib/components/AdGuardDnsSettings.svelte';
-  import AdGuardProtection from '$lib/components/AdGuardProtection.svelte';
+  import { api } from '#lib/api/client.ts';
+  import { subscribe } from '#lib/stores/websocket.ts';
+  import { ShieldCheck, ShieldOff, Search, Ban, Clock, Activity, Plus, Trash2, RefreshCw, Users, Pause, FileText, Globe, ArrowRightLeft } from '@lucide/svelte';
+  import AdGuardCustomRules from '#lib/components/AdGuardCustomRules.svelte';
+  import AdGuardBlockedServices from '#lib/components/AdGuardBlockedServices.svelte';
+  import AdGuardClients from '#lib/components/AdGuardClients.svelte';
+  import AdGuardRewrites from '#lib/components/AdGuardRewrites.svelte';
+  import AdGuardDnsSettings from '#lib/components/AdGuardDnsSettings.svelte';
+  import AdGuardProtection from '#lib/components/AdGuardProtection.svelte';
 
   type Tab = 'dashboard' | 'filters' | 'querylog' | 'rules' | 'services' | 'clients' | 'rewrites' | 'dns' | 'protection';
   let activeTab = $state<Tab>('dashboard');

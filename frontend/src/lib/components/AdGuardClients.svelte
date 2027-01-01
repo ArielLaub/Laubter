@@ -12,8 +12,8 @@
    *   - tags (user_admin, user_kid, device_phone, etc.)
    */
   import { onMount } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Plus, Trash2, Edit2, X, Check } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Plus, Trash2, Edit2, X, Check } from '@lucide/svelte';
 
   interface Client {
     name: string;

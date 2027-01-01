@@ -4,8 +4,8 @@
    * router is publishing (served by server/src/plugins/mqtt.ts).
    */
   import { onMount, onDestroy } from 'svelte';
-  import { api } from '$lib/api/client';
-  import { Radio, RefreshCw, Save } from 'lucide-svelte';
+  import { api } from '#lib/api/client.ts';
+  import { Radio, RefreshCw, Save } from '@lucide/svelte';
 
   interface MqttConfig { enabled: boolean; broker: string; port: number; username: string; hasPassword: boolean; prefix: string; interval: number; }
   interface Entity { id: string; name: string; component: string; unit: string; value: string | null; }

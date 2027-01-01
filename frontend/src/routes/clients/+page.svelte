@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { subscribe } from '$lib/stores/websocket';
-  import { api } from '$lib/api/client';
-  import { Search, ArrowDown, ArrowUp, X, Activity } from 'lucide-svelte';
+  import { subscribe } from '#lib/stores/websocket.ts';
+  import { api } from '#lib/api/client.ts';
+  import { Search, ArrowDown, ArrowUp, X, Activity } from '@lucide/svelte';
   import uPlot from 'uplot';
 
   interface Lease { ts: number; mac: string; ip: string; hostname: string; }

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { subscribe } from '$lib/stores/websocket';
-  import { api } from '$lib/api/client';
-  import ClusterCard from '$lib/components/ClusterCard.svelte';
-  import { Clock, Users, Wifi, ShieldCheck, Network } from 'lucide-svelte';
+  import { subscribe } from '#lib/stores/websocket.ts';
+  import { api } from '#lib/api/client.ts';
+  import ClusterCard from '#lib/components/ClusterCard.svelte';
+  import { Clock, Users, Wifi, ShieldCheck, Network } from '@lucide/svelte';
 
   const metrics = subscribe<{
     cpu: number;

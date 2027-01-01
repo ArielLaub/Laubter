@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { subscribe } from '$lib/stores/websocket';
-  import { api } from '$lib/api/client';
-  import { Router, Wifi, Cable, ChevronRight, X, Activity, Settings, Power, Link, Cpu, Thermometer, HardDrive, Eye, EyeOff, Plus, Search, Radio } from 'lucide-svelte';
+  import { subscribe } from '#lib/stores/websocket.ts';
+  import { api } from '#lib/api/client.ts';
+  import { Router, Wifi, Cable, ChevronRight, X, Activity, Settings, Power, Link, Cpu, Thermometer, HardDrive, Eye, EyeOff, Plus, Search, Radio } from '@lucide/svelte';
 
   // --- Raw ASUS types ---
   interface RawNode {
@@ -88,7 +88,7 @@
   type MeshTab = 'topology' | 'wifi' | 'guest' | 'radios' | 'addnode' | 'settings';
   let meshTab = $state<MeshTab>('topology');
 
-  import MeshSettings from '$lib/components/MeshSettings.svelte';
+  import MeshSettings from '#lib/components/MeshSettings.svelte';
 
   // WiFi config state
   interface WifiBand { bandIndex: number; band: string; ssid: string; password: string; authMode: string; crypto: string; hidden: boolean; mfp: string; enabled: boolean; }
